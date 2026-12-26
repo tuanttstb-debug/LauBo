@@ -43,7 +43,7 @@ await Promise.all([
   ca('nhân viên 390', 390, 844, async c => {
     const a = await vao(c, 'nhanvien'); await chup(a, 'app-don-390'); ok('đơn hàng 390 không tràn', await tran(a) <= 0, await tran(a));
     ok('nhân viên chỉ có 1 tab, không có nút Thu tiền', await a.locator('#tabs button').count() === 1 && await a.locator('text=Thu tiền').count() === 0);
-    await a.click('.don [data-viec=xem]'); await a.waitForSelector('#hop[open]'); await chup(a, 'app-phieu-390'); ok('phiếu cân không lộ lãi', !/Lãi|giá vốn/i.test(await a.textContent('#hop')));
+    await a.click('.don .mon'); await a.waitForSelector('#lichSu .dg'); ok('nhân viên bấm vào đơn thấy lịch sử có người và giờ', /\d\d:\d\d ngày/.test(await a.textContent('#lichSu')) && await tran(a) <= 0); await chup(a, 'app-phieu-390'); ok('phiếu cân không lộ lãi', !/Lãi|giá vốn/i.test(await a.textContent('#hop')));
     ok('gọi thẳng dữ liệu vẫn không có giá vốn', !/gia_von|lai_gop/.test(await a.evaluate(() => LauBoApi.goi('don-ds', {}).then(JSON.stringify)))); ok('gọi thẳng sổ tiền bị chặn', await a.evaluate(() => LauBoApi.goi('so-ngay', { ngay: '2027-01-01' }).then(() => false, () => true)));
   }),
   ca('máy tính 1440', 1440, 900, async c => {

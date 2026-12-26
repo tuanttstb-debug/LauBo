@@ -24,7 +24,7 @@ var LauBoCore = (function () {
   var KENH = ['Web', 'Điện thoại', 'Zalo', 'Facebook'];
   var MUC_LAI = 200000;
   var MAX_NOI = 20, MAX_NGAY_TRUOC = 60;
-  var MAX_DON_WEB_10P = 20, MAX_DON_1_SDT = 3;
+  var MAX_DON_WEB_10P = 300, MAX_DON_1_SDT = 3;
 
   function loi(msg, truong) { var e = new Error(msg); e.truong = truong || null; e.nghiepVu = true; return e; }
   function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -123,20 +123,22 @@ var LauBoCore = (function () {
     }
 
     var dau = 'LB' + nay.ngay.slice(2).replace(/-/g, '') + '-', max = 0;
-    db.don.forEach(function (d) { if (d.ma.indexOf(dau) === 0) max = Math.max(max, Number(d.ma.slice(dau.length)) || 0); });
+    (ctx.ma_da_dung || db.don.map(function (d) { return d.ma; })).forEach(function (m) { if (m.indexOf(dau) === 0) max = Math.max(max, Number(m.slice(dau.length)) || 0); });
     var don = {
       ma: dau + p2(max + 1), req_id: reqId, tao_luc: ctx.now, ngay_dat: nay.ngay, gio_dat: nay.gio,
       kenh: tuWeb ? 'Web' : (KENH.indexOf(p.kenh) > 0 ? p.kenh : 'Điện thoại'),
       ten: ten, sdt: sdt, hinh_thuc: hinhThuc, dia_chi: diaChi,
       ngay_nhan: p.ngay_nhan, gio_nhan: p.gio_nhan, mon: mon,
       phi_ship: tuWeb || hinhThuc === 'lay' ? 0 : soTien(p.phi_ship || 0, 'phi_ship'),
-      ghi_chu: chuoi(p.ghi_chu, 300), trang_thai: 'moi', thu: null, nhat_ky: []
+      ghi_chu: chuoi(p.ghi_chu, 300), trang_thai: 'moi', thu: null, phien_ban: 0, nhat_ky: []
     };
     ghi(don, ctx, 'Tạo đơn');
     db.don.push(don);
     return don;
   }
-  function ghi(don, ctx, viec) { don.nhat_ky.push({ luc: ctx.now, ai: ctx.nguoi ? ctx.nguoi.ten : 'Khách', viec: viec }); }
+  // Máy khách gửi phien_ban nó đang thấy; người khác đã sửa trước thì từ chối, không đè lên nhau.
+  function dungBan(d, p) { if (p.phien_ban != null && Number(p.phien_ban) !== (d.phien_ban || 0)) throw loi('Đơn ' + d.ma + ' vừa được người khác sửa. Mời xem lại rồi thao tác.', 'phien_ban'); }
+  function ghi(don, ctx, viec) { don.phien_ban = (don.phien_ban || 0) + 1; don.nhat_ky.push({ luc: ctx.now, ai: ctx.nguoi ? ctx.nguoi.ten : 'Khách', viec: viec }); }
   function layDon(ctx, ma) { var d = tim(ctx.db.don, 'ma', ma); if (!d) throw loi('Không tìm thấy đơn ' + chuoi(ma, 20) + '.'); return d; }
   function tenTT(ma) { return tim(TRANG_THAI, 'ma', ma).ten; }
 
@@ -171,17 +173,19 @@ var LauBoCore = (function () {
     },
     'dat-hang': function (ctx, p) {
       if (chuoi(p.website, 10)) throw loi('Không gửi được đơn.'); // ô bẫy bot, người thật không thấy
-      var d = taoDon({ db: ctx.db, now: ctx.now, nguoi: null }, p, true);
+      var d = taoDon({ db: ctx.db, now: ctx.now, nguoi: null, ma_da_dung: ctx.ma_da_dung }, p, true);
       return { ma: d.ma, tong: tongDon(d), ngay_nhan: d.ngay_nhan, gio_nhan: d.gio_nhan };
     },
     'don-ds': function (ctx) {
       can(ctx); var q = ctx.nguoi.quyen;
       return { don: ctx.db.don.map(function (d) { return xemDon(d, q); }) };
     },
+    // Bản demo đọc từ đơn; máy chủ thật đọc từ sheet NhatKy (ApiNoiBo.js), cùng dạng kết quả.
+    'don-lich-su': function (ctx, p) { can(ctx); var d = layDon(ctx, p.ma); return { ma: d.ma, dong: d.nhat_ky.map(function (n) { var g = gioVN(n.luc); return { luc: g.ngay + ' ' + g.gio, viec: n.viec, ai: n.ai }; }).reverse() }; },
     'don-tao': function (ctx, p) { can(ctx); return xemDon(taoDon(ctx, p, false), ctx.nguoi.quyen); },
     'don-trang-thai': function (ctx, p) {
       can(ctx); var d = layDon(ctx, p.ma);
-      if (d.trang_thai === p.den) return xemDon(d, ctx.nguoi.quyen);
+      if (d.trang_thai === p.den) return xemDon(d, ctx.nguoi.quyen); dungBan(d, p);
       if ((CHUYEN[d.trang_thai] || []).indexOf(p.den) < 0) throw loi('Đơn đang ở "' + tenTT(d.trang_thai) + '", không chuyển được. Mời tải lại.');
       if (p.den === 'huy' && d.thu) throw loi('Đơn đã thu tiền. Chủ quán cần bỏ thu trước khi hủy.');
       if (p.den === 'xac_nhan' && d.trang_thai === 'moi')
@@ -192,6 +196,7 @@ var LauBoCore = (function () {
     },
     'don-ship': function (ctx, p) {
       can(ctx); var d = layDon(ctx, p.ma), v = soTien(p.phi_ship, 'phi_ship');
+      if (d.phi_ship === v) return xemDon(d, ctx.nguoi.quyen); dungBan(d, p);
       if (d.thu) throw loi('Đơn đã thu tiền, không sửa phí ship được.');
       if (d.hinh_thuc === 'lay') throw loi('Khách tự đến lấy, không có phí ship.');
       ghi(d, ctx, 'Phí ship ' + d.phi_ship + ' → ' + v); d.phi_ship = v;
@@ -199,6 +204,7 @@ var LauBoCore = (function () {
     },
     'don-thu': function (ctx, p) {
       can(ctx, 'chu'); var d = layDon(ctx, p.ma);
+      if (!!p.bo === !!d.thu) dungBan(d, p);
       if (p.bo) { if (d.thu) { ghi(d, ctx, 'Bỏ thu tiền'); d.thu = null; } return xemDon(d, 'chu'); }
       if (d.thu) return xemDon(d, 'chu');
       if (d.trang_thai === 'moi' || d.trang_thai === 'huy') throw loi('Xác nhận đơn trước khi thu tiền.');
@@ -229,7 +235,7 @@ var LauBoCore = (function () {
     'chi-xoa': function (ctx, p) {
       can(ctx, 'chu'); var c = tim(ctx.db.chi, 'id', p.id);
       if (!c) throw loi('Không tìm thấy khoản chi.');
-      c.da_xoa = !p.khoi_phuc; return c; // xóa mềm, giữ dòng để tra lại
+      if (c.da_xoa !== !p.khoi_phuc) { c.da_xoa = !p.khoi_phuc; c.phien_ban = (c.phien_ban || 0) + 1; } return c; // xóa mềm, giữ dòng để tra lại
     },
     'tong-quan': function (ctx, p) {
       can(ctx, 'chu');

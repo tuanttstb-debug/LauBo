@@ -69,15 +69,24 @@ var LauBoApi = (function () {
   // ===== CHẠY THẬT =====
   var URL_API = (typeof LAUBO_CONFIG !== 'undefined' && LAUBO_CONFIG.url) || '', KHOA_TOKEN = 'laubo_phien';
   function phienThat() { try { return JSON.parse(nhoDai.getItem(KHOA_TOKEN)); } catch (e) { return null; } }
-  function goiThat(action, payload) {
-    var p = phienThat(), cat = typeof AbortController !== 'undefined' ? new AbortController() : null, het = setTimeout(function () { if (cat) cat.abort(); }, 40000);
+  // Google giới hạn 30 lượt chạy cùng lúc: lượt bị từ chối thì chờ rồi gửi lại. An toàn vì mọi lệnh ghi đều có req_id hoặc phiên bản.
+  var CHO = [700, 1200, 1800, 2200, 2500, 2500, 2500, 3000, 3000, 3000, 3500, 3500, 4000, 4000, 5000, 5000, 5000, 6000];
+  function goiThat(action, payload, lan) {
+    lan = lan || 0;
+    return goiMotLan(action, payload).catch(function (e) {
+      if (!e.thu_lai || lan >= (action === 'menu' ? 1 : CHO.length)) throw e;
+      return new Promise(function (ok) { setTimeout(ok, CHO[lan] * (0.5 + Math.random())); }).then(function () { return goiThat(action, payload, lan + 1); });
+    });
+  }
+  function goiMotLan(action, payload) {
+    var p = phienThat(), cat = typeof AbortController !== 'undefined' ? new AbortController() : null, het = setTimeout(function () { if (cat) cat.abort(); }, 60000);
     // text/plain để trình duyệt không gửi yêu cầu dò trước (Apps Script không trả lời được loại đó).
     return fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload, token: action === 'menu' || action === 'dat-hang' || !p ? undefined : p.token }), signal: cat ? cat.signal : undefined })
       .then(function (r) { return r.json(); })
-      .catch(function () { throw new Error('Mạng chậm hoặc mất kết nối. Mời bấm lại, đơn không bị ghi trùng.'); })
+      .catch(function () { clearTimeout(het); var e = new Error('Mạng chậm hoặc quán đang rất đông. Mời bấm lại, đơn không bị ghi trùng.'); e.thu_lai = true; throw e; })
       .then(function (r) {
         clearTimeout(het);
-        if (!r.ok) { var e = new Error(r.loi); e.truong = r.truong; throw e; }
+        if (!r.ok) { var e = new Error(r.loi); e.truong = r.truong; e.thu_lai = r.thu_lai; throw e; }
         if (action === 'dang-nhap') nhoDai.setItem(KHOA_TOKEN, JSON.stringify(r.data));
         return r.data;
       });

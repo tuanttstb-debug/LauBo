@@ -1,6 +1,6 @@
 # PROJECT STATE — Lẩu Bò
 
-**Cập nhật:** 2026-12-26 · **Version:** 0.2.1 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
+**Cập nhật:** 2026-12-26 · **Version:** 0.3.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
 - ✅ Demo web khách + app nội bộ, dữ liệu giả, lưu ngay trong trình duyệt. Test lõi 13/13, Chrome 24/24, sổ 24/12 khớp file gốc.
 - ✅ Sheet + Apps Script đã tạo trên Gmail quán, triển khai @1. ID ở `.clasp.json` (không commit). Đăng nhập clasp riêng: `~/.clasprc-laubo.json`.
@@ -9,3 +9,9 @@
 - Gửi thử qua Zalo: `node test/dong-goi.mjs` → `ban-gui/` (mỗi trang 1 file). Gửi riêng `index.html` sẽ vỡ vì thiếu CSS, ảnh.
 - Chưa có: Telegram, tên và logo quán.
 - v0.2.1 (2026-12-26): anh báo lỗi khi xác nhận đơn. Sửa cách ghi Sheet: tìm theo mã đơn thay vì vị trí dòng (dòng trống từng làm lỗi và có thể đè đơn cũ), lỗi nội bộ ghi vào sheet `NhatKyLoi`. ⏳ Chưa xác nhận trên tài khoản thật.
+- v0.3.0 (2026-12-26): viết lại lớp ghi theo bài học SHTD, chịu 100 người cùng lúc.
+  - Tách API: `gas/ApiKhach.js` (công khai, chỉ thêm đơn) · `gas/ApiNoiBo.js` (đăng nhập) · `gas/HeThong.js` là nơi DUY NHẤT ghi Sheet (`themNhieu_`, `suaDong_`).
+  - Luật ghi: NhatKy trước, sổ chính sau, cùng 1 lần đẩy · dòng thêm phải trống · sửa tìm theo mã + `phien_ban` · đọc lại đối chiếu · `kiemToan()` so sổ với nhật ký.
+  - Gộp đơn: khách thả đơn vào khe đệm, 1 lượt giữ khóa ghi cho cả nhóm. Khách KHÔNG được mở bảng tính ngoài khóa (Google từ chối khi nhiều lượt cùng mở).
+  - Đo trên Google thật (sheet THU_, đã xóa): 100 khách đặt + 100 mở menu cùng lúc, 120/120 lượt đạt, giữa 9–11 giây, chậm nhất 19 giây, không trùng, không mất.
+  - Lịch sử đơn đọc từ sheet NhatKy, chủ và nhân viên bấm vào đơn là thấy.

@@ -9,7 +9,7 @@
   var TT = {}; C.TRANG_THAI.forEach(function (t) { TT[t.ma] = t.ten; });
   var TIEP = { moi: 'Xác nhận đơn', xac_nhan: 'Bắt đầu làm', dang_lam: 'Đã giao' }, SAU = { moi: 'xac_nhan', xac_nhan: 'dang_lam', dang_lam: 'da_giao' }, LUI = { xac_nhan: 'moi', dang_lam: 'xac_nhan', da_giao: 'dang_lam', huy: 'moi' };
   var CACH = { tien_mat: 'Tiền mặt', chuyen_khoan: 'Chuyển khoản' };
-  var nguoi = null, man = 'don', dons = [], loc = { nhanh: 'can', theo: 'nhan', ngay: '', tim: '' }, ngaySo = nay(), kyTQ = 7, biet = null, chiMa = maMoi(), lanTai = 0;
+  var nguoi = null, man = 'don', dons = [], loc = { nhanh: 'can', theo: 'nhan', ngay: '', tim: '' }, ngaySo = nay(), kyTQ = 7, biet = null, chiMa = maMoi(), lanTai = 0, ver = null;
   var NHANH = [['can', 'Cần làm'], ['moi', 'Mới'], ['homnay', 'Nhận hôm nay'], ['chuathu', 'Đã giao, chưa thu'], ['tat', 'Tất cả']];
 
   function bao(msg, xau) { var d = document.createElement('div'); d.className = 'toast' + (xau ? ' xau' : ''); d.textContent = msg; $('bao').replaceChildren(d); clearTimeout(bao.t); bao.t = setTimeout(function () { d.remove(); }, 3500); }
@@ -19,7 +19,7 @@
   if (LauBoApi.demo) { $('tk').value = 'chu'; $('mk').value = 'demo'; }
   // ===== KHUNG =====
   function raNgoai() { LauBoApi.thoat(); if (!LauBoApi.demo) $('mk').value = ''; nguoi = null; if ($('hop').open) $('hop').close(); $('app').hidden = true; $('dn').hidden = false; $('tk').focus(); }
-  function vao(n) { nguoi = n; dons = []; $('dn').hidden = true; $('app').hidden = false; $('ai').textContent = n.ten; man = 'don'; biet = null; veTab(); mo('don'); }
+  function vao(n) { nguoi = n; dons = []; ver = null; $('dn').hidden = true; $('app').hidden = false; $('ai').textContent = n.ten; man = 'don'; biet = null; veTab(); mo('don'); }
   function veTab() {
     var moi = dons.filter(function (d) { return d.trang_thai === 'moi'; }).length;
     var ds = [['don', 'Đơn hàng']]; if (nguoi.quyen === 'chu') ds.push(['tien', 'Thu chi'], ['tq', 'Tổng quan']);
@@ -44,9 +44,10 @@
   }
   function taiDon() {
     var lan = ++lanTai;
-    return goi('don-ds', {}).then(function (r) {
+    return goi('don-ds', { ver: ver }).then(function (r) {
       if (lan !== lanTai || !nguoi) return;
-      dons = r.don; var moi = dons.filter(function (d) { return d.trang_thai === 'moi'; }).map(function (d) { return d.ma; });
+      if (r.khong_doi) { if (man === 'don') veDon(); return; }
+      ver = r.ver; dons = r.don; var moi = dons.filter(function (d) { return d.trang_thai === 'moi'; }).map(function (d) { return d.ma; });
       if (biet) { var them = moi.filter(function (m) { return biet.indexOf(m) < 0; }); if (them.length) bao('Có đơn mới ' + them.join(', ')); }
       biet = dons.map(function (d) { return d.ma; });
       veTab(); if (man === 'don') veDon();
@@ -75,7 +76,7 @@
   }
   function theDon(d) {
     var tre = d.trang_thai !== 'huy' && d.trang_thai !== 'da_giao' && (d.ngay_nhan + d.gio_nhan) < (nay() + C.gioVN(Date.now()).gio);
-    return '<article class="don' + (d.trang_thai === 'moi' ? ' moi' : '') + '"><div class="d1"><b class="so">' + esc(d.gio_nhan) + '</b><span class="mo">' + (d.hinh_thuc === 'lay' ? 'Khách tới lấy' : 'Giao') + '</span><span class="chip t-' + d.trang_thai + '">' + TT[d.trang_thai] + '</span></div>' +
+    return '<article data-don="' + d.ma + '" class="don' + (d.trang_thai === 'moi' ? ' moi' : '') + '"><div class="d1"><b class="so">' + esc(d.gio_nhan) + '</b><span class="mo">' + (d.hinh_thuc === 'lay' ? 'Khách tới lấy' : 'Giao') + '</span><span class="chip t-' + d.trang_thai + '">' + TT[d.trang_thai] + '</span></div>' +
       '<div class="mon">' + d.mon.map(function (m) { return m.so_luong + ' × ' + esc(m.ten); }).join(', ') + '</div>' +
       '<div class="mo">' + esc(d.ten) + ', <a href="tel:' + esc(d.sdt) + '">' + esc(d.sdt) + '</a>' + (d.dia_chi ? '<br>' + esc(d.dia_chi) : '') + '<br>' + esc(d.ma) + ', đặt ' + ngayDep(d.ngay_dat) + ' lúc ' + esc(d.gio_dat) + ' qua ' + esc(d.kenh) + '</div>' +
       (d.ghi_chu ? '<div class="gc">' + esc(d.ghi_chu) + '</div>' : '') +
@@ -88,7 +89,9 @@
   function layDon(ma) { return dons.filter(function (d) { return d.ma === ma; })[0]; }
   // Máy chủ trả về đơn đã sửa: thay tại chỗ, khỏi tải lại cả danh sách. Tăng lanTai để bỏ kết quả tải cũ đang về dở.
   function thay(d) { lanTai++; var i = dons.findIndex(function (x) { return x.ma === d.ma; }); if (i < 0) dons.push(d); else dons[i] = d; if (biet && biet.indexOf(d.ma) < 0) biet.push(d.ma); veTab(); if (man === 'don') veDon(); }
-  function lam(a, p, msg) { bao('Đang lưu…'); return goi(a, p).then(function (d) { thay(d); bao(msg); }); }
+  function lam(a, p, msg) {
+    var c = layDon(p.ma); p.phien_ban = c && c.phien_ban || 0; p.req_id = maMoi(); bao('Đang lưu…');
+    return goi(a, p).catch(function (e) { if (e.truong === 'phien_ban') { ver = null; taiDon(); } throw e; }).then(function (d) { thay(d); bao(msg); }); }
 
   function hopThoai(ten, html) { $('hop').innerHTML = '<div class="hd-dau"><h2 id="hopTen">' + esc(ten) + '</h2><button class="nut nut-vien" data-viec="dong">Đóng</button></div>' + html; if (!$('hop').open) $('hop').showModal(); }
   function xemDon(ma) {
@@ -98,14 +101,21 @@
       p.noi.forEach(function (n) { h += '<div class="the" style="margin-top:14px"><h2>Phiếu cân: ' + n.so_luong + ' × ' + esc(n.ten) + '</h2><p class="mo">Lượng cho 1 nồi. ' + (LauBoApi.demo ? 'Số giả.' : n.dong.every(function (x) { return x.da_duyet; }) ? '' : 'Định lượng dự thảo, chủ quán chưa duyệt.') + '</p>' + n.dong.map(function (x) { return '<div class="dg"><div>' + esc(x.ten) + '</div><b class="so">' + (x.luong == null ? 'Chưa có số cân' : x.luong + ' ' + esc(x.don_vi)) + '</b></div>'; }).join('') + '</div>'; });
       if (chu) h += '<div class="the"><div class="dg"><div>Tiền lẩu</div><b class="so">' + tien(d.tien_hang) + '</b></div><div class="dg"><div>Lãi gộp ước tính<small>Dự phóng, chưa trừ chi phí cố định</small></div><b class="so">' + (d.lai_gop == null ? 'Có sau khi xác nhận' : tien(d.lai_gop)) + '</b></div></div>';
       if (d.hinh_thuc === 'giao' && !d.thu && d.trang_thai !== 'huy') h += '<form id="fship" data-ma="' + d.ma + '" class="hai" style="align-items:end;margin-bottom:14px"><div class="o"><label for="vship">Phí ship khách trả (đ)</label><input id="vship" inputmode="numeric" value="' + d.phi_ship + '"></div><button class="nut nut-vien" style="min-height:48px">Lưu phí ship</button></form>';
+      h += '<div class="the khong-in"><h2>Lịch sử đơn</h2><div id="lichSu" data-ma="' + ma + '" role="status"><p class="mo">Đang lấy lịch sử…</p></div></div>';
       h += '<div class="chan">';
       if (chu && !d.thu && d.trang_thai !== 'moi' && d.trang_thai !== 'huy') h += '<button class="nut nut-chinh" data-viec="mothu" data-ma="' + ma + '">Thu tiền</button>';
       if (chu && d.thu) h += '<button class="nut nut-vien" data-viec="bothu" data-ma="' + ma + '">Bỏ thu tiền</button>';
       if (LUI[d.trang_thai]) h += '<button class="nut nut-vien" data-viec="den" data-ma="' + ma + '" data-den="' + LUI[d.trang_thai] + '">Về "' + TT[LUI[d.trang_thai]] + '"</button>';
       if (C.CHUYEN[d.trang_thai].indexOf('huy') >= 0) h += '<button class="nut nut-vien" data-viec="den" data-ma="' + ma + '" data-den="huy">Hủy đơn</button>';
       h += '<button class="nut nut-vien" data-viec="in">In phiếu</button></div>';
-      hopThoai('Đơn ' + ma, h);
+      hopThoai('Đơn ' + ma, h); lichSu(ma);
     }).catch(hong);
+  }
+  function lichSu(ma) {
+    var ve = function (h) { var o = $('lichSu'); if (o && o.dataset.ma === ma) o.innerHTML = h; }; // đã đóng hoặc mở đơn khác thì bỏ
+    goi('don-lich-su', { ma: ma }).then(function (r) {
+      ve(r.dong.map(function (n) { var x = n.luc.split(' '); return '<div class="dg"><div>' + esc(n.viec) + '<small>' + esc(n.ai) + ', ' + esc(x[1]) + ' ngày ' + ngayDep(x[0]) + '</small></div></div>'; }).join('') || '<p class="mo">Chưa có lịch sử.</p>');
+    }).catch(function (e) { ve('<p class="canh">Chưa lấy được lịch sử. ' + esc(e.message) + '</p>'); });
   }
   function moThu(ma) { var d = layDon(ma); if (!d) return; hopThoai('Thu ' + tien(d.tong), '<p class="mo" style="margin-bottom:16px">Đơn ' + esc(ma) + ', ' + esc(d.ten) + '. Tiền ghi vào sổ ngày hôm nay.</p><div class="chan"><button class="nut nut-chinh" data-viec="thu" data-cach="tien_mat" data-ma="' + ma + '">Tiền mặt</button><button class="nut nut-chinh" data-viec="thu" data-cach="chuyen_khoan" data-ma="' + ma + '">Chuyển khoản</button></div>'); }
   function nhapDon() {
@@ -122,13 +132,15 @@
 
   document.addEventListener('click', function (e) {
     var lo = e.target.closest('[data-loc]'); if (lo) { loc.nhanh = lo.dataset.loc; veDon(); var m = document.querySelector('[data-loc="' + loc.nhanh + '"]'); if (m) m.focus({ preventScroll: true }); return; }
-    var b = e.target.closest('[data-viec]'); if (!b) return; var v = b.dataset.viec, ma = b.dataset.ma, hop = $('hop');
+    var b = e.target.closest('[data-viec]');
+    if (!b) { var t = e.target.closest('[data-don]'); if (t && !e.target.closest('a,button') && !String(window.getSelection())) xemDon(t.dataset.don); return; }
+    var v = b.dataset.viec, ma = b.dataset.ma, hop = $('hop');
     if (v === 'dong') return hop.close(); if (v === 'nhap') return nhapDon(); if (v === 'xem') return xemDon(ma); if (v === 'mothu') return moThu(ma); if (v === 'in') return window.print();
     var p = null;
     if (v === 'den') p = lam('don-trang-thai', { ma: ma, den: b.dataset.den }, 'Đơn ' + ma + ': ' + TT[b.dataset.den]);
     if (v === 'thu') p = lam('don-thu', { ma: ma, cach: b.dataset.cach }, 'Đã ghi thu ' + CACH[b.dataset.cach].toLowerCase());
     if (v === 'bothu') p = lam('don-thu', { ma: ma, bo: true }, 'Đã bỏ thu tiền đơn ' + ma);
-    if (v === 'xoachi') bao('Đang xóa…'), p = goi('chi-xoa', { id: b.dataset.id }).then(function () { bao('Đã xóa khoản chi'); return veTien(); });
+    if (v === 'xoachi') bao('Đang xóa…'), p = goi('chi-xoa', { id: b.dataset.id, req_id: maMoi() }).then(function () { bao('Đã xóa khoản chi'); return veTien(); });
     if (p) { b.disabled = true; p.then(function () { if (hop.open) hop.close(); }).catch(hong).then(function () { b.disabled = false; }); }
   });
   document.addEventListener('submit', function (e) {

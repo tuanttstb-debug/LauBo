@@ -52,7 +52,7 @@
     ['ten', 'sdt', 'dia_chi', 'ngay_nhan', 'gio_nhan'].forEach(xoaLoi);
     var p = { req_id: reqId, hinh_thuc: hinhThuc(), mon: menu.map(function (n) { return { ma_noi: n.ma_noi, so_luong: gio[n.ma_noi] || 0 }; }) };
     ['ten', 'sdt', 'dia_chi', 'ngay_nhan', 'gio_nhan', 'ghi_chu', 'website'].forEach(function (k) { p[k] = $('form').elements[k].value; });
-    dangGui = true; $('gui').disabled = true; $('gui').textContent = 'Đang gửi…';
+    dangGui = true; $('gui').disabled = true; $('gui').textContent = 'Đang gửi…'; var dong = setTimeout(function () { $('gui').textContent = 'Quán đang đông, vẫn đang gửi…'; }, 9000);
     LauBoApi.goi('dat-hang', p).then(function (r) {
       $('maDon').textContent = r.ma;
       $('xongNd').textContent = 'Tiền lẩu ' + tien(r.tong) + ', nhận lúc ' + r.gio_nhan + ' ngày ' + ngayDep(r.ngay_nhan) + '. Quán sẽ gọi vào số vừa điền để xác nhận trước khi nấu.';
@@ -61,12 +61,13 @@
       var o = er.truong && $('e-' + er.truong);
       if (o) { o.textContent = er.message; o.parentNode.classList.add('sai'); $(er.truong).setAttribute('aria-invalid', 'true'); $(er.truong).setAttribute('aria-describedby', 'e-' + er.truong); $(er.truong).focus(); }
       $('e-chung').textContent = er.message;
-    }).then(function () { dangGui = false; $('gui').disabled = false; $('gui').textContent = 'Gửi đơn'; });
+    }).then(function () { clearTimeout(dong); dangGui = false; $('gui').disabled = false; $('gui').textContent = 'Gửi đơn'; });
   });
   $('datTiep').addEventListener('click', function () { $('xong').hidden = true; $('form').hidden = false; ve(); $('chon-noi').scrollIntoView(); });
 
   var nay = LauBoCore.gioVN(Date.now()), qua = nay.gio >= '17:30';
   $('ngay_nhan').min = nay.ngay; $('ngay_nhan').max = LauBoCore.congNgay(nay.ngay, 60); $('ngay_nhan').value = qua ? LauBoCore.congNgay(nay.ngay, 1) : nay.ngay;
   if (!LauBoApi.demo && LAUBO_CONFIG.menu) { menu = LAUBO_CONFIG.menu; veMenu(); }
-  LauBoApi.goi('menu', {}).then(function (r) { if (JSON.stringify(r.noi) !== JSON.stringify(menu)) { r.noi.forEach(function (n) { if (!n.dang_ban) gio[n.ma_noi] = 0; }); menu = r.noi; veMenu(); } }).catch(function () { if (!menu.length) $('dsNoi').innerHTML = '<p>Chưa tải được menu. Mời tải lại trang.</p>'; });
+  // Trang đã có menu sẵn, hỏi máy chủ trễ ngẫu nhiên để không tranh chỗ với khách đang gửi đơn.
+  new Promise(function (ok) { setTimeout(ok, LauBoApi.demo ? 0 : 500 + Math.random() * 3000); }).then(function () { return LauBoApi.goi('menu', {}); }).then(function (r) { if (JSON.stringify(r.noi) !== JSON.stringify(menu)) { r.noi.forEach(function (n) { if (!n.dang_ban) gio[n.ma_noi] = 0; }); menu = r.noi; veMenu(); } }).catch(function () { if (!menu.length) $('dsNoi').innerHTML = '<p>Chưa tải được menu. Mời tải lại trang.</p>'; });
 })();

@@ -19,8 +19,8 @@ test('dữ liệu sai bị chặn, không ghi dòng nào', () => { const db = mo
     { mon: [{ ma_noi: 'L600', so_luong: -1 }] }, { mon: [{ ma_noi: 'L600', so_luong: 1.5 }] }, { mon: [{ ma_noi: 'L600', so_luong: 21 }] }, { mon: [{ ma_noi: 'LX', so_luong: 1 }] }, { mon: [{ ma_noi: '??', so_luong: 1 }] }, { website: 'bot' }, { req_id: '' }])
     assert.throws(() => go(db, 'dat-hang', P(o)), undefined, JSON.stringify(o)); assert.equal(db.don.length, 0); });
 test('SĐT +84 và có dấu cách; tự đến lấy không cần địa chỉ', () => { const db = moi(); go(db, 'dat-hang', P({ sdt: '+84 900 000 001', hinh_thuc: 'lay', dia_chi: '' })); assert.equal(db.don[0].sdt, '0900000001'); });
-test('chặn 1 SĐT gửi quá 3 đơn chờ và quá 20 đơn/10 phút', () => { const db = moi(); for (let i = 0; i < 3; i++) go(db, 'dat-hang', P()); assert.throws(() => go(db, 'dat-hang', P()));
-  for (let i = 10; i < 27; i++) go(db, 'dat-hang', P({ sdt: '09000000' + i })); assert.throws(() => go(db, 'dat-hang', P({ sdt: '0900000099' }))); go(db, 'dat-hang', P({ sdt: '0900000099' }), null, T + 600001); });
+test('chặn 1 SĐT gửi quá 3 đơn chờ và quá 300 đơn/10 phút', () => { const db = moi(); for (let i = 0; i < 3; i++) go(db, 'dat-hang', P()); assert.throws(() => go(db, 'dat-hang', P()));
+  for (let i = 0; i < 297; i++) go(db, 'dat-hang', P({ sdt: '0900001' + String(i).padStart(3, '0') })); assert.throws(() => go(db, 'dat-hang', P({ sdt: '0900000099' }))); go(db, 'dat-hang', P({ sdt: '0900000099' }), null, T + 600001); });
 test('cổng công khai không lộ đơn, giá vốn; chưa đăng nhập bị chặn', () => { const db = moi(); assert.ok(!JSON.stringify(go(db, 'menu', {})).includes('gia_von'));
   for (const a of ['don-ds', 'don-tao', 'don-trang-thai', 'don-ship', 'don-thu', 'phieu-can', 'so-ngay', 'chi-them', 'chi-xoa', 'tong-quan']) assert.throws(() => go(db, a, {}), /đăng nhập/); assert.throws(() => go(db, 'constructor', {})); });
 test('nhân viên: không thấy giá vốn/lãi ở mọi phản hồi, không vào sổ tiền', () => { const db = moi(), { ma } = go(db, 'dat-hang', P());

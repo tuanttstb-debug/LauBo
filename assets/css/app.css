@@ -58,3 +58,5 @@ dialog::backdrop{background:rgba(20,16,15,.6)}
   .doi{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.ba div{flex-basis:30%}.toast{bottom:24px}
 }
 @media print{body>*:not(#hop){display:none!important}#hop{position:static;max-height:none;width:auto}#hop .nut{display:none}}
+.don{cursor:pointer}
+@media print{.khong-in{display:none!important}}
