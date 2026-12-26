@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quản lý | Lẩu Bò</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/css/brand.css"><link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/chung.css"><link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<noscript><p class="nojs">Trình xem này không chạy được trang. Mời bấm dấu ba chấm, chọn mở bằng Chrome hoặc Safari.</p></noscript>
+<div class="demo chi-demo">Bản demo, mọi tên khách và số tiền đều là giả. <a href="../index.html">Mở trang khách</a></div>
+<div class="dn" id="dn" hidden>
+  <form id="fdn">
+    <h1>Quản lý quán</h1>
+    <p class="chi-demo">Demo: tài khoản <b>chu</b> hoặc <b>nhanvien</b>, mật khẩu <b>demo</b>.</p>
+    <div class="o"><label for="tk">Tài khoản</label><input id="tk" autocomplete="username" autocapitalize="none"></div>
+    <div class="o"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password"></div>
+    <div class="loi" id="edn" role="alert"></div>
+    <button class="nut nut-chinh">Đăng nhập</button>
+  </form>
+</div>
+<div id="app" hidden>
+  <header class="tren"><div><b>Lẩu Bò</b><span id="ai"></span><button id="thoat">Thoát</button></div></header>
+  <nav class="tabs" id="tabs" aria-label="Màn hình"></nav>
+  <main id="man"></main>
+</div>
+<dialog id="hop" aria-labelledby="hopTen"></dialog>
+<div id="bao" role="status" aria-live="polite"></div>
+<script src="../assets/js/core.js"></script><script src="../assets/js/config.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/app.js"></script>
+</body></html>

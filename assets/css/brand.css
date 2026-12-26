@@ -1,0 +1,8 @@
+/* Gu Lẩu Bò: đỏ thịt bò trên nền khói đen (lấy từ ảnh chính), vàng nghệ chỉ cho điểm nhấn trên nền tối. */
+:root{
+  --primary:#B3201C; --primary-light:#D9453F; --primary-xlight:rgba(179,32,28,.08);
+  --accent:#B3201C; --accent-light:rgba(179,32,28,.1);
+  --khoi:#14100F; --khoi-2:#231C1A; --nghe:#F2B84B;
+  --brand-bg:#F6F5F4; --brand-text:#1F1715; --brand-border:#E3DEDB;
+  --brand-font:'Be Vietnam Pro';
+}

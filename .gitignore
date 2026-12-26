@@ -1,0 +1,7 @@
+node_modules/
+test-results/
+*.local.*
+*.xlsx
+*.csv
+.clasp.json
+ban-gui/

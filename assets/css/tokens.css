@@ -1,0 +1,38 @@
+/* ===== KHUNG CHUNG — KHÔNG SỬA THEO DỰ ÁN =====
+   Trạng thái + trung tính + radius/shadow/transition + typography + dark.
+   Lớp brand (primary/accent/sidebar) nằm ở brand.css — nạp brand.css TRƯỚC file này.
+   ================================================================== */
+:root {
+  /* --- Màu trạng thái (ngữ nghĩa cố định) --- */
+  --success: #16A34A; --success-bg: rgba(22,163,74,0.10);
+  --warning: #D97706; --warning-bg: rgba(217,119,6,0.10);
+  --danger:  #DC2626; --danger-bg:  rgba(220,38,38,0.10);
+  --info:    #0284C7; --info-bg:    rgba(2,132,199,0.10);
+  --purple:  #7C3AED; --purple-bg:  rgba(124,58,237,0.10);
+  --cyan:    #0891B2; --cyan-bg:    rgba(8,145,178,0.10);
+  --gold:    #F59E0B; --gold-bg:    rgba(245,158,11,0.10);
+  --gold2:   #DC8B09; --gold2-bg:   rgba(220,139,9,0.10);
+
+  /* --- Trung tính (light) — brand.css có thể móc --brand-bg/-surface/-text từ MASTER.md --- */
+  --bg: var(--brand-bg, #F0F2F8); --surface: var(--brand-surface, #FFFFFF); --surface2: #F8FAFC;
+  --border: var(--brand-border, #E2E8F0); --border-strong: #CBD5E1;
+  --text: var(--brand-text, #0F172A); --text-2: #475569; --text-3: #64748B; /* text-3 #94A3B8 cũ < 4.5:1 trên nền trắng */
+
+  /* --- Bo góc / bóng / chuyển động --- */
+  --radius-sm: 8px; --radius: 12px; --radius-lg: 18px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow:    0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.14);
+  --transition: all .22s cubic-bezier(.4,0,.2,1);
+
+  /* --- Typography — đặt --brand-font/--brand-mono trong brand.css; thiếu font web thì rơi về font hệ thống (offline an toàn) --- */
+  --font: var(--brand-font, 'DM Sans'), system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: var(--brand-mono, 'DM Mono'), ui-monospace, Consolas, 'Courier New', monospace;
+}
+[data-theme="dark"] {
+  --bg: #0D1117; --surface: #161B22; --surface2: #1C2330;
+  --border: #2D3748; --border-strong: #4A5568;
+  --text: #E2E8F0; --text-2: #94A3B8; --text-3: #64748B;
+  --shadow:    0 4px 16px rgba(0,0,0,0.30);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,0.50);
+}

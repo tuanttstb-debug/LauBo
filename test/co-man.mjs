@@ -1,0 +1,20 @@
+// Rà cỡ máy trên bản 1 file:  node test/co-man.mjs [thư mục ảnh]
+import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const goc = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), anh = process.argv[2]; const { chromium } = createRequire(path.resolve(goc, '../SHTD-Dashboard/package.json'))('playwright');
+const url = t => pathToFileURL(path.join(goc, 'ban-gui', t)).href, br = await chromium.launch({ channel: 'chrome' }); let rot = 0;
+const soi = (p, vet) => p.evaluate(() => { const W = document.documentElement.clientWidth, r = []; if (document.documentElement.scrollWidth > W) r.push('tràn ngang ' + document.documentElement.scrollWidth);
+  for (const e of document.querySelectorAll('h1,h2,p,span,b,label,button,input,select,a,li,td,output')) { if (!e.offsetParent || e.closest('.bay,.loc,.bang,.chon2 label')) continue; const c = e.getBoundingClientRect(); if (c.width && (c.right > W + 1 || c.left < -1)) r.push('lòi: ' + (e.textContent || e.id).trim().slice(0, 25)); if (/BUTTON|INPUT|SELECT/.test(e.tagName) && c.height < 43) r.push('nút thấp ' + Math.round(c.height) + ': ' + (e.textContent || e.id).trim().slice(0, 20)); if (/BUTTON|B|TH|LABEL/.test(e.tagName) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) r.push('chữ bị cắt: ' + e.textContent.trim().slice(0, 25)); }
+  const im = document.querySelector('.dau img'); if (im && !im.naturalWidth) r.push('ảnh không hiện'); return [...new Set(r)]; }).then(r => { if (r.length) rot++; console.log((r.length ? 'RỚT ' : 'ĐẠT ') + vet + (r.length ? ' → ' + r.slice(0, 6).join(' | ') : '')); });
+// Zalo Android phóng chữ theo cài đặt máy → thử 1,3 lần
+const phong = p => p.evaluate(() => { const ds = [...document.querySelectorAll('body *')].filter(e => !e.dataset.to).map(e => [e, parseFloat(getComputedStyle(e).fontSize)]); ds.forEach(([e, s]) => { e.style.fontSize = s * 1.3 + 'px'; e.dataset.to = 1; }); });
+const CO = [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [820, 1180], [1024, 768], [844, 390]];
+const lam = async ([w, h], opt = {}) => { const c = await br.newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, deviceScaleFactor: 1, locale: 'vi-VN' }), v = `${w}x${h}${opt.chu ? ' chữ to' : ''}${opt.chan ? ' chặn bộ nhớ' : ''}`;
+  if (opt.chan) await c.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new Error('chan'); } }); });
+  await c.route(/^https?:/, r => opt.chan ? r.abort() : r.continue());
+  try { const p = await c.newPage(); p.setDefaultTimeout(6000); await p.goto(url('LauBo_trang-khach.html')); await p.click('[data-ma=L1000] [data-d="1"]'); if (opt.chu) await phong(p); await soi(p, 'khách ' + v); if (anh) await p.screenshot({ path: path.join(anh, `k-${v}.png`.replace(/ /g, '_')) });
+    const a = await c.newPage(); a.setDefaultTimeout(6000); await a.goto(url('LauBo_quan-ly.html')); await a.click('#fdn button'); await a.waitForSelector('.don'); if (opt.chu) await phong(a); await soi(a, 'đơn ' + v); if (anh) await a.screenshot({ path: path.join(anh, `d-${v}.png`.replace(/ /g, '_')) });
+    await a.click('[data-viec=nhap]'); await a.waitForSelector('#fdon'); if (opt.chu) await phong(a); await soi(a, 'nhập đơn ' + v); await a.click('[data-viec=dong]');
+    for (const [m, s] of [['tien', '#dsChi .dg'], ['tq', 'table']]) { await a.click(`[data-man=${m}]`); await a.waitForSelector(s); if (opt.chu) await phong(a); await soi(a, m + ' ' + v); if (anh) await a.screenshot({ path: path.join(anh, `${m}-${v}.png`.replace(/ /g, '_')) }); }
+  } catch (e) { rot++; console.log('RỚT ' + v + ' → ' + e.message.split('\n')[0]); } await c.close(); };
+const viec = [...CO.map(c => [c]), [[360, 640], { chu: 1 }], [[390, 844], { chu: 1 }], [[390, 844], { chan: 1 }]];
+await Promise.all([0, 1, 2, 3].map(async () => { let v; while ((v = viec.shift())) await lam(...v); })); await br.close(); console.log(rot ? rot + ' rớt' : 'TẤT CẢ ĐẠT'); process.exit(rot ? 1 : 0);

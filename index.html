@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lẩu Bò | Đặt nồi lẩu bò giao tận nhà</title>
+<meta name="description" content="Lẩu bò 3 mức nồi 600k, 800k, 1 triệu. Đặt trên web, quán gọi xác nhận, trả tiền khi nhận.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lẩu Bò: đặt nồi lẩu bò giao tận nhà">
+<meta property="og:description" content="Ba mức nồi 600k, 800k, 1 triệu. Quán gọi xác nhận, nhận hàng rồi mới trả tiền.">
+<meta property="og:url" content="https://tuanttstb-debug.github.io/LauBo/">
+<meta property="og:image" content="https://tuanttstb-debug.github.io/LauBo/assets/img/hero-960.jpg">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/brand.css"><link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/chung.css"><link rel="stylesheet" href="assets/css/khach.css">
+</head>
+<body>
+<noscript><p class="nojs">Trình xem này không chạy được trang. Mời bấm dấu ba chấm, chọn mở bằng Chrome hoặc Safari.</p></noscript>
+<div class="demo chi-demo">Bản demo, đơn đặt ở đây không giao thật. <a href="quan-ly/index.html">Mở phần quản lý</a></div>
+<header class="dau">
+  <img src="assets/img/hero.jpg" srcset="assets/img/hero-960.jpg 960w, assets/img/hero.jpg 1920w" sizes="100vw" alt="Lát thịt bò tươi nhúng vào nồi lẩu đang bốc khói" fetchpriority="high">
+  <!-- TODO live: thay tên, logo, số điện thoại của quán -->
+  <div class="thanh"><span class="ten">Lẩu Bò</span><a class="nut" href="#cach-dat">Cách đặt</a></div>
+  <div class="loi-moi">
+    <h1>Nồi lẩu bò mang tới tận nhà</h1>
+    <p>Đuôi bò, thịt bò, gân, tim cùng nước dùng và rau nấm. Nhận hàng rồi mới trả tiền.</p>
+    <a class="nut nut-chinh" href="#chon-noi">Chọn nồi</a>
+  </div>
+</header>
+<main>
+  <section id="chon-noi">
+    <h2>Chọn nồi</h2>
+    <p class="phu">Nồi nào cũng có nước dùng, rau, nấm, đậu phụ, mì, củ quả và nước chấm. Nồi lớn hơn nhiều thịt hơn và có thêm món.</p>
+    <div class="ds-noi" id="dsNoi"><p>Đang tải menu…</p></div>
+  </section>
+  <section class="dat" id="dat-hang">
+    <div><h2>Giao cho ai, lúc nào?</h2><p class="phu" id="cach-dat" style="margin-bottom:0">Gửi đơn xong, quán gọi lại để xác nhận rồi mới nấu. Trả tiền mặt hoặc chuyển khoản khi nhận.</p></div>
+    <form id="form" novalidate>
+      <div class="truong">
+        <div class="chon2" role="radiogroup" aria-label="Cách nhận">
+          <label><input type="radio" name="hinh_thuc" value="giao" checked><span>Giao tận nơi</span></label>
+          <label><input type="radio" name="hinh_thuc" value="lay"><span>Tự đến lấy</span></label>
+        </div>
+        <div class="o"><label for="ten">Tên người nhận</label><input id="ten" name="ten" autocomplete="name" maxlength="80"><span class="loi" id="e-ten"></span></div>
+        <div class="o"><label for="sdt">Số điện thoại</label><input id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="tel" maxlength="16"><span class="loi" id="e-sdt"></span></div>
+        <div class="o" id="oDiaChi"><label for="dia_chi">Địa chỉ giao</label><input id="dia_chi" name="dia_chi" autocomplete="street-address" maxlength="200"><span class="loi" id="e-dia_chi"></span></div>
+        <div class="hai">
+          <div class="o"><label for="ngay_nhan">Ngày nhận</label><input id="ngay_nhan" name="ngay_nhan" type="date"><span class="loi" id="e-ngay_nhan"></span></div>
+          <div class="o"><label for="gio_nhan">Giờ nhận</label><input id="gio_nhan" name="gio_nhan" type="time" value="18:00"><span class="loi" id="e-gio_nhan"></span></div>
+        </div>
+        <div class="o"><label for="ghi_chu">Ghi chú (nếu có)</label><textarea id="ghi_chu" name="ghi_chu" maxlength="300"></textarea></div>
+        <div class="bay" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+      <aside class="tom">
+        <h3>Đơn của anh/chị</h3>
+        <dl id="tom"></dl>
+        <p id="ghiShip">Phí giao hàng quán báo khi gọi xác nhận.</p>
+        <button class="nut" type="submit" id="gui">Gửi đơn</button>
+        <div class="loi" id="e-chung" role="alert"></div>
+      </aside>
+    </form>
+    <div class="xong" id="xong" hidden tabindex="-1">
+      <h2>Quán đã nhận đơn</h2>
+      <div class="ma so" id="maDon"></div>
+      <p id="xongNd"></p>
+      <button class="nut nut-vien" type="button" id="datTiep">Đặt đơn khác</button>
+    </div>
+  </section>
+</main>
+<div class="dinh" id="dinh" hidden><div><span id="dinhNoi"></span><br><b class="so" id="dinhTien"></b></div><a class="nut" href="#dat-hang">Đặt hàng</a></div>
+<footer><div>
+  <span>Ảnh minh họa, không phải ảnh món của quán.</span>
+  <span>Ảnh: Nishimuraya Kinosaki Onsen, <a href="https://commons.wikimedia.org/wiki/File:Tajima_Beef_Shabu-Shabu_Hot_Pot_(25519259666).jpg">Wikimedia Commons</a>, giấy phép <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, đã thu nhỏ.</span>
+</div></footer>
+<script src="assets/js/core.js"></script><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/khach.js"></script>
+</body></html>
