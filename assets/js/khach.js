@@ -67,5 +67,6 @@
 
   var nay = LauBoCore.gioVN(Date.now()), qua = nay.gio >= '17:30';
   $('ngay_nhan').min = nay.ngay; $('ngay_nhan').max = LauBoCore.congNgay(nay.ngay, 60); $('ngay_nhan').value = qua ? LauBoCore.congNgay(nay.ngay, 1) : nay.ngay;
-  LauBoApi.goi('menu', {}).then(function (r) { menu = r.noi; veMenu(); }).catch(function () { $('dsNoi').innerHTML = '<p>Chưa tải được menu. Mời tải lại trang.</p>'; });
+  if (!LauBoApi.demo && LAUBO_CONFIG.menu) { menu = LAUBO_CONFIG.menu; veMenu(); }
+  LauBoApi.goi('menu', {}).then(function (r) { if (JSON.stringify(r.noi) !== JSON.stringify(menu)) { r.noi.forEach(function (n) { if (!n.dang_ban) gio[n.ma_noi] = 0; }); menu = r.noi; veMenu(); } }).catch(function () { if (!menu.length) $('dsNoi').innerHTML = '<p>Chưa tải được menu. Mời tải lại trang.</p>'; });
 })();

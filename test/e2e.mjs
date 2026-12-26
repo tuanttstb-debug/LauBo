@@ -3,7 +3,15 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const goc = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), anh = process.argv[2];
 const { chromium } = createRequire(path.resolve(goc, '../SHTD-Dashboard/package.json'))('playwright');
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
-const sv = http.createServer((q, r) => { const f = path.join(goc, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(b || ''); }); });
+// /that/ = chạy thật với máy chủ giả lập (cùng lõi); còn lại = demo
+globalThis.LauBoCore = createRequire(import.meta.url)('../assets/js/core.js'); const Mau = createRequire(import.meta.url)('../assets/js/api.js'); const dbThat = Mau.mau(Date.now()); let phienOk = true, tre = 400;
+const sv = http.createServer((q, r) => {
+  if (q.method === 'POST') { let b = ''; q.on('data', x => b += x); q.on('end', () => setTimeout(() => { let o; const { action, payload, token } = JSON.parse(b);
+    try { if (action === 'dang-nhap') { if (payload.mk !== 'that123') throw Object.assign(new Error('Sai tài khoản hoặc mật khẩu.')); o = { ok: true, data: { token: 'T', ten: 'Chủ quán', quyen: 'chu' } }; } else o = { ok: true, data: LauBoCore.xuLy(action, payload, { db: dbThat, now: Date.now(), nguoi: token === 'T' && phienOk ? { ten: 'Chủ quán', quyen: 'chu' } : null }) }; } catch (e) { o = { ok: false, loi: e.message, truong: e.truong }; }
+    r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)); }, tre)); return; }
+  const that = q.url.startsWith('/that/'); if (that) q.url = q.url.slice(5);
+  if (q.url.endsWith('config.js')) { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(fs.readFileSync(path.join(goc, 'assets/js/config.js'), 'utf8').replace(/url: '[^']*'/, `url: '${that ? '/api' : ''}'`)); }
+  const f = path.join(goc, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(b || ''); }); });
 await new Promise(k => sv.listen(0, k)); const U = `http://localhost:${sv.address().port}/`;
 let dat = 0, rot = 0; const ok = (t, c, x = '') => { c ? dat++ : rot++; console.log((c ? 'ĐẠT ' : 'RỚT ') + t + (c ? '' : ' → ' + x)); };
 const br = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
@@ -43,6 +51,13 @@ await Promise.all([
     const a = await vao(c, 'chu'); await chup(a, 'app-don-1440'); await a.click('[data-viec=nhap]'); await a.waitForSelector('#fdon'); await a.fill('#nTen', 'Khách Zalo'); await a.fill('#nSdt', '0912000000'); await a.selectOption('#nHt', 'lay'); await a.selectOption('#nKenh', 'Zalo'); await a.fill('#nNgay', '2020-01-01'); await a.fill('#sl-L600', '2'); await a.click('#fdon .nut-chinh'); await a.waitForFunction(() => document.querySelector('#eDon').textContent); ok('nhập tay ngày cũ bị chặn', true); await chup(a, 'app-nhap-1440');
     await a.fill('#nNgay', await a.evaluate(() => LauBoCore.congNgay(LauBoCore.gioVN(Date.now()).ngay, 2))); await a.click('#fdon .nut-chinh'); await a.waitForFunction(() => !document.querySelector('#hop').open); await a.waitForFunction(() => /Khách Zalo/.test(document.querySelector('#dsDon').textContent)); ok('nhập tay đơn Zalo tự lấy', true);
     await a.click('[data-man=tien]'); await a.waitForSelector('#dsChi .dg'); await chup(a, 'app-tien-1440');
+  }),
+  ca('chạy thật (giả lập)', 390, 844, async c => {
+    const p = await c.newPage(); await p.goto(U + 'that/', { waitUntil: 'domcontentloaded' }); ok('thật: menu hiện ngay, không chờ máy chủ', await p.locator('.dem').count() === 3); ok('thật: hết dòng "Bản demo"', await p.locator('.demo').count() === 0);
+    await p.click('[data-ma=L600] [data-d="1"]'); await p.fill('#ten', 'Khách Thật'); await p.fill('#sdt', '0955555555'); await p.fill('#dia_chi', 'Số 5 phố Thật'); await p.fill('#ngay_nhan', await p.getAttribute('#ngay_nhan', 'max')); await p.click('#gui'); await p.waitForSelector('#xong:not([hidden])'); const ma = await p.textContent('#maDon');
+    const a = await c.newPage(); await a.goto(U + 'that/quan-ly/'); ok('thật: ô mật khẩu để trống, không gợi ý demo', await a.inputValue('#mk') === '' && !/demo/i.test(await a.textContent('#dn'))); await a.fill('#tk', 'chu'); await a.fill('#mk', 'demo'); await a.click('#fdn button'); await a.waitForFunction(() => document.querySelector('#edn').textContent); await a.fill('#mk', 'that123'); await a.click('#fdn button'); await a.waitForSelector('.don');
+    ok('thật: đơn khách lên app', (await a.textContent('#dsDon')).includes(ma)); await a.fill('#lTim', ma); await a.click('.don .nut-chinh'); await a.waitForFunction(() => /Đã xác nhận/.test(document.querySelector('.don').textContent)); ok('thật: xác nhận đơn, máy chủ ghi đúng', dbThat.don.find(d => d.ma === ma).trang_thai === 'xac_nhan');
+    await a.reload(); await a.waitForSelector('.don'); ok('thật: mở lại không phải đăng nhập', true); phienOk = false; await a.click('[data-man=tien]'); await a.waitForSelector('#dn:not([hidden])'); ok('thật: hết phiên → về đăng nhập, mật khẩu trống', await a.inputValue('#mk') === '');
   }),
   ca('nhỏ 320 + 768', 320, 640, async c => {
     const p = await c.newPage(); await p.goto(U); await p.waitForSelector('.dem'); ok('khách 320 không tràn', await tran(p) <= 0, await tran(p)); const a = await vao(c, 'chu'); ok('app 320 không tràn', await tran(a) <= 0, await tran(a)); await a.click('[data-man=tien]'); await a.waitForSelector('#soTong b'); ok('thu chi 320 không tràn', await tran(a) <= 0, await tran(a)); await a.setViewportSize({ width: 768, height: 900 }); ok('thu chi 768 không tràn', await tran(a) <= 0);

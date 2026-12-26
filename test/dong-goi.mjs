@@ -7,6 +7,7 @@ for (const [vao, ten] of [['index.html', 'LauBo_trang-khach.html'], ['quan-ly/in
   h = h.replace(/<link rel="stylesheet" href="((?!https)[^"]+)">/g, (_, f) => `<style>${doc(f)}</style>`)
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${doc(f).replace(/<\/script/gi, '<\\/script')}</script>`)
     .replace(/<img src="[^"]+" srcset="([^ ]+) [^"]*" sizes="[^"]*"/g, (_, f) => `<img src="data:image/jpeg;base64,${fs.readFileSync(path.resolve(cho, f)).toString('base64')}"`)
+    .replace(/url: '[^']*'/, "url: ''") // bản gửi Zalo luôn là demo
     .replace(/ <a href="[^"]*index\.html">[^<]*<\/a>/g, '');
   const sot = h.match(/(?:src|href)="(?!https:|data:|tel:|#)[^"]*"/g); if (sot) throw new Error(ten + ' còn gọi file ngoài: ' + sot);
   fs.writeFileSync(path.join(ra, ten), h); console.log(ten, Math.round(h.length / 1024) + ' KB');

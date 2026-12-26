@@ -19,7 +19,7 @@
   if (LauBoApi.demo) { $('tk').value = 'chu'; $('mk').value = 'demo'; }
   // ===== KHUNG =====
   function raNgoai() { LauBoApi.thoat(); if (!LauBoApi.demo) $('mk').value = ''; nguoi = null; if ($('hop').open) $('hop').close(); $('app').hidden = true; $('dn').hidden = false; $('tk').focus(); }
-  function vao(n) { nguoi = n; $('dn').hidden = true; $('app').hidden = false; $('ai').textContent = n.ten; man = 'don'; biet = null; veTab(); mo('don'); }
+  function vao(n) { nguoi = n; dons = []; $('dn').hidden = true; $('app').hidden = false; $('ai').textContent = n.ten; man = 'don'; biet = null; veTab(); mo('don'); }
   function veTab() {
     var moi = dons.filter(function (d) { return d.trang_thai === 'moi'; }).length;
     var ds = [['don', 'Đơn hàng']]; if (nguoi.quyen === 'chu') ds.push(['tien', 'Thu chi'], ['tq', 'Tổng quan']);
@@ -28,7 +28,7 @@
   function mo(m) { man = m; veTab(); $('man').innerHTML = ''; ({ don: khungDon, tien: khungTien, tq: khungTQ })[m](); window.scrollTo(0, 0); }
   $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-man]'); if (b) mo(b.dataset.man); });
   $('thoat').addEventListener('click', raNgoai);
-  $('fdn').addEventListener('submit', function (e) { e.preventDefault(); $('edn').textContent = ''; goi('dang-nhap', { tk: $('tk').value.trim().toLowerCase(), mk: $('mk').value }).then(vao).catch(function (er) { $('edn').textContent = er.message; }); });
+  $('fdn').addEventListener('submit', function (e) { e.preventDefault(); var nut = e.target.querySelector('button'); if (nut.disabled) return; nut.disabled = true; nut.textContent = 'Đang vào…'; $('edn').textContent = ''; goi('dang-nhap', { tk: $('tk').value.trim().toLowerCase(), mk: $('mk').value }).then(vao).catch(function (er) { $('edn').textContent = er.message; }).then(function () { nut.disabled = false; nut.textContent = 'Đăng nhập'; }); });
 
   // ===== ĐƠN HÀNG =====
   function khungDon() {
@@ -36,9 +36,10 @@
       '<div class="loc" id="loc" role="group" aria-label="Lọc nhanh"></div>' +
       '<div class="boloc"><div class="o"><label for="lTheo">Lọc theo</label><select id="lTheo"><option value="nhan">Ngày nhận</option><option value="dat">Ngày đặt</option></select></div>' +
       '<div class="o"><label for="lNgay">Ngày</label><input type="date" id="lNgay"></div>' +
-      '<div class="o"><label for="lTim">Tìm khách</label><input type="search" id="lTim" placeholder="Tên, số điện thoại, mã đơn"></div></div><div id="dsDon"></div>';
+      '<div class="o"><label for="lTim">Tìm khách</label><input type="search" id="lTim" placeholder="Tên, số điện thoại, mã đơn"></div></div><div id="dsDon">' + (biet ? '' : '<div class="tr">Đang tải đơn…</div>') + '</div>';
     $('lTheo').value = loc.theo; $('lNgay').value = loc.ngay; $('lTim').value = loc.tim;
     $('lTheo').onchange = function () { loc.theo = this.value; veDon(); }; $('lNgay').onchange = function () { loc.ngay = this.value; veDon(); }; $('lTim').oninput = function () { loc.tim = this.value; veDon(); };
+    if (biet) veDon();
     taiDon();
   }
   function taiDon() {
@@ -85,11 +86,13 @@
       '<button class="nut nut-vien" data-viec="xem" data-ma="' + d.ma + '">Chi tiết</button></div></article>';
   }
   function layDon(ma) { return dons.filter(function (d) { return d.ma === ma; })[0]; }
-  function lam(a, p, msg) { return goi(a, p).then(function () { if (msg) bao(msg); return taiDon(); }); }
+  // Máy chủ trả về đơn đã sửa: thay tại chỗ, khỏi tải lại cả danh sách. Tăng lanTai để bỏ kết quả tải cũ đang về dở.
+  function thay(d) { lanTai++; var i = dons.findIndex(function (x) { return x.ma === d.ma; }); if (i < 0) dons.push(d); else dons[i] = d; if (biet && biet.indexOf(d.ma) < 0) biet.push(d.ma); veTab(); if (man === 'don') veDon(); }
+  function lam(a, p, msg) { bao('Đang lưu…'); return goi(a, p).then(function (d) { thay(d); bao(msg); }); }
 
   function hopThoai(ten, html) { $('hop').innerHTML = '<div class="hd-dau"><h2 id="hopTen">' + esc(ten) + '</h2><button class="nut nut-vien" data-viec="dong">Đóng</button></div>' + html; if (!$('hop').open) $('hop').showModal(); }
   function xemDon(ma) {
-    var d = layDon(ma); if (!d) return; var chu = nguoi.quyen === 'chu';
+    var d = layDon(ma); if (!d) return; if (!LauBoApi.demo) bao('Đang mở đơn…'); var chu = nguoi.quyen === 'chu';
     goi('phieu-can', { ma: ma }).then(function (p) {
       var h = '<p class="mo">' + esc(d.ten) + ', ' + esc(d.sdt) + (d.dia_chi ? '<br>' + esc(d.dia_chi) : '') + '<br>Nhận ' + esc(d.gio_nhan) + ' ngày ' + ngayDep(d.ngay_nhan) + '</p>';
       p.noi.forEach(function (n) { h += '<div class="the" style="margin-top:14px"><h2>Phiếu cân: ' + n.so_luong + ' × ' + esc(n.ten) + '</h2><p class="mo">Lượng cho 1 nồi. ' + (LauBoApi.demo ? 'Số giả.' : n.dong.every(function (x) { return x.da_duyet; }) ? '' : 'Định lượng dự thảo, chủ quán chưa duyệt.') + '</p>' + n.dong.map(function (x) { return '<div class="dg"><div>' + esc(x.ten) + '</div><b class="so">' + (x.luong == null ? 'Chưa có số cân' : x.luong + ' ' + esc(x.don_vi)) + '</b></div>'; }).join('') + '</div>'; });
@@ -125,7 +128,7 @@
     if (v === 'den') p = lam('don-trang-thai', { ma: ma, den: b.dataset.den }, 'Đơn ' + ma + ': ' + TT[b.dataset.den]);
     if (v === 'thu') p = lam('don-thu', { ma: ma, cach: b.dataset.cach }, 'Đã ghi thu ' + CACH[b.dataset.cach].toLowerCase());
     if (v === 'bothu') p = lam('don-thu', { ma: ma, bo: true }, 'Đã bỏ thu tiền đơn ' + ma);
-    if (v === 'xoachi') p = goi('chi-xoa', { id: b.dataset.id }).then(function () { bao('Đã xóa khoản chi'); return veTien(); });
+    if (v === 'xoachi') bao('Đang xóa…'), p = goi('chi-xoa', { id: b.dataset.id }).then(function () { bao('Đã xóa khoản chi'); return veTien(); });
     if (p) { b.disabled = true; p.then(function () { if (hop.open) hop.close(); }).catch(hong).then(function () { b.disabled = false; }); }
   });
   document.addEventListener('submit', function (e) {
@@ -134,18 +137,18 @@
     if (f.id === 'fdon') {
       p = { req_id: f.dataset.req, kenh: $('nKenh').value, hinh_thuc: $('nHt').value, ten: $('nTen').value, sdt: $('nSdt').value, dia_chi: $('nDc').value, ngay_nhan: $('nNgay').value, gio_nhan: $('nGio').value, ghi_chu: $('nGc').value, phi_ship: soGo($('nShip').value),
         mon: [].map.call(f.querySelectorAll('.nsl'), function (i) { return { ma_noi: i.dataset.ma, so_luong: i.value }; }) };
-      nut.disabled = true; $('eDon').textContent = '';
-      return goi('don-tao', p).then(function (d) { biet = biet && biet.concat(d.ma); $('hop').close(); bao('Đã lưu đơn ' + d.ma); return taiDon(); }).catch(function (er) { if (er.truong === 'dang_nhap') return hong(er); $('eDon').textContent = er.message; }).then(xong);
+      nut.disabled = true; $('eDon').textContent = ''; bao('Đang lưu…');
+      return goi('don-tao', p).then(function (d) { $('hop').close(); thay(d); bao('Đã lưu đơn ' + d.ma); }).catch(function (er) { if (er.truong === 'dang_nhap') return hong(er); $('eDon').textContent = er.message; }).then(xong);
     }
     if (f.id === 'fchi') {
-      nut.disabled = true; $('eChi').textContent = '';
+      nut.disabled = true; $('eChi').textContent = ''; bao('Đang lưu…');
       goi('chi-them', { req_id: chiMa, ngay: ngaySo, nhom: $('cNhom').value, so_tien: soGo($('cTien').value), noi_dung: $('cNd').value, cach: $('cCach').value }).then(function () { chiMa = maMoi(); $('cTien').value = ''; $('cNd').value = ''; bao('Đã ghi khoản chi'); return veTien(); }).catch(function (er) { if (er.truong === 'dang_nhap') return hong(er); $('eChi').textContent = er.message; }).then(xong);
     }
   });
 
   // ===== THU CHI =====
   function khungTien() {
-    $('man').innerHTML = '<div class="dong-dau"><h1>Thu chi ngày</h1><div class="o"><input type="date" id="sNgay" aria-label="Ngày xem sổ" max="' + nay() + '" value="' + ngaySo + '"></div></div><div id="soTong"></div><div class="doi"><div><section class="the"><h2>Tiền ra</h2><form id="fchi" class="fchi"><div class="hai"><div class="o"><label for="cNhom">Nhóm</label><select id="cNhom">' + C.NHOM_CHI.map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div><div class="o"><label for="cTien">Số tiền (đ)</label><input id="cTien" inputmode="numeric" placeholder="1.500.000"></div></div><div class="hai"><div class="o"><label for="cCach">Trả bằng</label><select id="cCach"><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option></select></div><div class="o"><label for="cNd">Nội dung</label><input id="cNd" maxlength="120"></div></div><div class="loi" id="eChi" role="alert"></div><button class="nut nut-chinh">Ghi khoản chi</button></form><div id="dsChi" style="margin-top:14px"></div></section></div><section class="the"><h2>Tiền vào</h2><div id="dsThu"></div></section></div>';
+    $('man').innerHTML = '<div class="dong-dau"><h1>Thu chi ngày</h1><div class="o"><input type="date" id="sNgay" aria-label="Ngày xem sổ" max="' + nay() + '" value="' + ngaySo + '"></div></div><div id="soTong"><div class="tr" style="margin-bottom:14px">Đang tải sổ…</div></div><div class="doi"><div><section class="the"><h2>Tiền ra</h2><form id="fchi" class="fchi"><div class="hai"><div class="o"><label for="cNhom">Nhóm</label><select id="cNhom">' + C.NHOM_CHI.map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div><div class="o"><label for="cTien">Số tiền (đ)</label><input id="cTien" inputmode="numeric" placeholder="1.500.000"></div></div><div class="hai"><div class="o"><label for="cCach">Trả bằng</label><select id="cCach"><option value="tien_mat">Tiền mặt</option><option value="chuyen_khoan">Chuyển khoản</option></select></div><div class="o"><label for="cNd">Nội dung</label><input id="cNd" maxlength="120"></div></div><div class="loi" id="eChi" role="alert"></div><button class="nut nut-chinh">Ghi khoản chi</button></form><div id="dsChi" style="margin-top:14px"></div></section></div><section class="the"><h2>Tiền vào</h2><div id="dsThu"></div></section></div>';
     $('sNgay').onchange = function () { if (this.value) { ngaySo = this.value; veTien(); } };
     veTien().catch(hong);
   }
@@ -161,7 +164,7 @@
 
   // ===== TỔNG QUAN =====
   function khungTQ() {
-    $('man').innerHTML = '<div class="dong-dau"><h1>Tổng quan</h1><div class="loc" id="ky" role="group" aria-label="Kỳ xem" style="margin:0;padding:3px"><button data-ky="7">7 ngày</button><button data-ky="30">30 ngày</button></div></div><div id="tqNd"></div>';
+    $('man').innerHTML = '<div class="dong-dau"><h1>Tổng quan</h1><div class="loc" id="ky" role="group" aria-label="Kỳ xem" style="margin:0;padding:3px"><button data-ky="7">7 ngày</button><button data-ky="30">30 ngày</button></div></div><div id="tqNd"><div class="tr">Đang tải số liệu…</div></div>';
     $('ky').onclick = function (e) { var b = e.target.closest('[data-ky]'); if (b) { kyTQ = Number(b.dataset.ky); veTQ().catch(hong); } }; veTQ().catch(hong);
   }
   function veTQ() {
