@@ -12,14 +12,14 @@ var HAN_PHIEN = 7 * 86400000, SAI_TOI_DA = 5;
 
 function doGet() { return tra_({ ok: true, ten: 'Lau Bo API' }); }
 function doPost(e) {
+  var b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return tra_({ ok: false, loi: 'Yêu cầu không hợp lệ.' }); }
   try {
-    var b = JSON.parse(e.postData.contents);
     if (b.action === 'dang-nhap') return tra_({ ok: true, data: dangNhap_(b.payload || {}) });
     return tra_({ ok: true, data: chay_(String(b.action), b.payload || {}, b.token) });
   } catch (er) {
     if (er && er.nghiepVu) return tra_({ ok: false, loi: er.message, truong: er.truong });
-    console.error(er && er.stack || er);
-    return tra_({ ok: false, loi: 'Hệ thống đang bận. Mời thử lại sau ít phút.' });
+    return tra_({ ok: false, loi: 'Chưa lưu được, mã lỗi ' + ghiLoi_(b && b.action, er) + '. Mời thử lại, vẫn lỗi thì báo người quản trị.' });
   }
 }
 function tra_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -51,23 +51,46 @@ function docDb_() {
   return {
     noi: dong_('Noi').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), gia_ban: Number(r[2]), gia_von: so_(r[3]), dang_ban: dung_(r[4]), thanh_phan: String(r[5]).split(',').map(function (x) { return x.trim(); }).filter(String), da_duyet: dung_(r[6]) }; }),
     dinh_luong: dong_('DinhLuong').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), da_duyet: dung_(r[4]) }; }),
-    don: dong_('DonHang').map(function (r) { return JSON.parse(r[BANG.DonHang.length - 1]); }),
-    chi: dong_('ThuChi').map(function (r) { return JSON.parse(r[BANG.ThuChi.length - 1]); })
+    don: dong_('DonHang').map(function (r) { return may_('DonHang', r); }),
+    chi: dong_('ThuChi').map(function (r) { return may_('ThuChi', r); })
   };
 }
+function may_(ten, r) { try { return JSON.parse(r[BANG[ten].length - 1]); } catch (e) { throw new Error('Sheet ' + ten + ', dòng mã ' + r[0] + ': cột DỮ LIỆU MÁY bị sửa hoặc trống'); } }
 function chup_(db) { return { don: db.don.map(function (d) { return JSON.stringify(d); }), chi: db.chi.map(function (c) { return JSON.stringify(c); }) }; }
 function ghiDb_(db, truoc) { ghiBang_('DonHang', db.don, truoc.don, dongDon_); ghiBang_('ThuChi', db.chi, truoc.chi, dongChi_); }
-// Chỉ ghi dòng đổi hoặc mới. Dòng thứ i của mảng nằm ở hàng i+2, sheet này không được chèn/xóa/sắp xếp tay (đã khóa ở caiDat).
+// Chỉ ghi dòng đổi hoặc mới. Tìm dòng theo MÃ ở cột A, nên sắp xếp, xóa dòng hay để dòng trống đều không ghi nhầm đơn khác.
 function ghiBang_(ten, ds, cu, thanhDong) {
-  var s = null;
+  var s = null, viTri = {}, cuoi = 0;
   ds.forEach(function (o, i) {
     if (cu[i] === JSON.stringify(o)) return;
-    s = s || sheet_(ten); var d = thanhDong(o);
-    if (i < cu.length && String(s.getRange(i + 2, 1, 1, 1).getValues()[0][0]) !== String(d[0])) throw new Error('Sheet ' + ten + ' bị xê dịch dòng ' + (i + 2));
-    var o1 = s.getRange(i + 2, 1, 1, d.length);
-    o1.setNumberFormats([d.map(function (v) { return typeof v === 'number' ? '#,##0' : '@'; })]); // '@' = chữ, chặn khách nhập công thức
-    o1.setValues([d]);
+    var d = thanhDong(o), ma = String(d[0]);
+    if (!s) {
+      s = sheet_(ten); cuoi = s.getLastRow();
+      s.getRange(1, 1, cuoi, 1).getValues().forEach(function (r, k) { if (r[0] !== '') viTri['m' + r[0]] = viTri['m' + r[0]] ? -1 : k + 1; });
+    }
+    var hang = viTri['m' + ma];
+    if (hang === -1) throw new Error('Sheet ' + ten + ' có 2 dòng cùng mã ' + ma);
+    if (i < cu.length) { if (!hang) throw new Error('Sheet ' + ten + ' không còn dòng mã ' + ma); }
+    else {
+      if (hang) throw new Error('Sheet ' + ten + ' đã có mã ' + ma);
+      hang = ++cuoi; viTri['m' + ma] = hang;
+      if (hang > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), 200);
+      s.getRange(hang, 1, 1, d.length).setNumberFormats([d.map(function (v) { return typeof v === 'number' ? '#,##0' : '@'; })]); // '@' = chữ, chặn khách nhập công thức
+    }
+    s.getRange(hang, 1, 1, d.length).setValues([d]);
   });
+}
+// Lỗi nội bộ ghi vào sheet NhatKyLoi (tối đa 200 dòng) để tra; người dùng chỉ thấy mã lỗi.
+function ghiLoi_(viec, er) {
+  var ma = 'L' + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'ddHHmmss');
+  console.error(ma + ' ' + viec + ' ' + (er && er.stack || er));
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName('NhatKyLoi');
+    if (!s) { s = ss.insertSheet('NhatKyLoi'); s.getRange(1, 1, 1, 4).setValues([['Mã lỗi', 'Lúc', 'Việc', 'Nội dung']]); }
+    if (s.getLastRow() > 200) s.deleteRows(2, 50);
+    s.getRange(s.getLastRow() + 1, 1, 1, 4).setNumberFormats([['@', '@', '@', '@']]).setValues([[ma, Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss'), String(viec).slice(0, 40), String(er && er.stack || er).slice(0, 1500)]]);
+  } catch (e2) { console.error('Không ghi được NhatKyLoi: ' + e2); }
+  return ma;
 }
 function tenTT_(ma) { return LauBoCore.TRANG_THAI.filter(function (t) { return t.ma === ma; })[0].ten; }
 function cach_(c) { return c === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'; }
