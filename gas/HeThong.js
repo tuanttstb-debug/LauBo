@@ -5,6 +5,7 @@
 var BANG = {
   Noi: ['ma_noi', 'ten', 'gia_ban', 'gia_von', 'dang_ban', 'thanh_phan', 'da_duyet'],
   DinhLuong: ['ma_noi', 'ten', 'luong', 'don_vi', 'da_duyet'],
+  GoiThem: ['ma', 'ten', 'luong', 'don_vi', 'gia_ban', 'gia_von', 'dang_ban', 'phien_ban'],
   DonHang: ['Mã đơn', 'Ngày đặt', 'Giờ đặt', 'Kênh', 'Khách', 'SĐT', 'Cách nhận', 'Địa chỉ', 'Ngày nhận', 'Giờ nhận', 'Món', 'Tiền lẩu', 'Phí ship', 'Trạng thái', 'Ngày thu', 'Cách thu', 'Ghi chú', 'DỮ LIỆU MÁY (không sửa)'],
   ThuChi: ['Mã', 'Ngày', 'Nhóm', 'Số tiền', 'Nội dung', 'Trả bằng', 'Người ghi', 'Đã xóa', 'DỮ LIỆU MÁY (không sửa)'],
   TaiKhoan: ['tai_khoan', 'ten', 'quyen', 'muoi', 'bam', 'dang_dung'],
@@ -42,9 +43,9 @@ function choHoac_(co, viec) {
 var SHEET = {};
 function sheet_(ten) {
   if (SHEET[ten]) return SHEET[ten];
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), rieng = ten !== 'Noi' && ten !== 'DinhLuong' && ten !== 'TaiKhoan', t = (rieng ? TIEN_TO : '') + ten, s = ss.getSheetByName(t);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), rieng = ['Noi', 'DinhLuong', 'GoiThem', 'TaiKhoan'].indexOf(ten) < 0, t = (rieng ? TIEN_TO : '') + ten, s = ss.getSheetByName(t);
   if (s) return SHEET[ten] = s;
-  if (!TIEN_TO && ten !== 'NhatKy' && ten !== 'NhatKyLoi') throw new Error('Thiếu sheet ' + t + ', cần chạy caiDat');
+  if (!TIEN_TO && ['NhatKy', 'NhatKyLoi', 'GoiThem'].indexOf(ten) < 0) throw new Error('Thiếu sheet ' + t + ', cần chạy caiDat');
   if (!DANG_KHOA) return khoa_(function () { return sheet_(ten); }); // 2 lượt cùng tạo thì lượt sau thấy sheet của lượt trước
   s = ss.insertSheet(t); s.getRange(1, 1, 1, BANG[ten].length).setValues([BANG[ten]]).setFontWeight('bold'); s.setFrozenRows(1);
   s.protect().setDescription('Máy ghi, không sửa tay').setWarningOnly(true); SpreadsheetApp.flush();
@@ -81,13 +82,19 @@ function layDem_(n, k) {
   if (dau) { var ks = [], i; for (i = 0; i < Number(dau); i++) ks.push(k + ':' + i); var g = n.getAll(ks); if (ks.every(function (x) { return g[x] != null; })) { try { return { o: JSON.parse(ks.map(function (x) { return g[x]; }).join('')) }; } catch (e) { /* đọc lại từ Sheet */ } } }
   return null;
 }
-function noi_() { return qua_('noi', 60, function () { return dong_('Noi').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), gia_ban: Number(r[2]), gia_von: so_(r[3]), dang_ban: dung_(r[4]), thanh_phan: String(r[5]).split(',').map(function (x) { return x.trim(); }).filter(String), da_duyet: dung_(r[6]) }; }); }); }
+// Menu, định lượng, đồ gọi thêm: đọc chung 1 lần, đệm 60 giây; lưu cấu hình thì bỏ đệm ngay.
+function thucDon_() { return qua_('thucdon', 60, docThucDon_); }
+function docThucDon_() { return { noi: docNoi_(), dinh_luong: dinhLuong_(), goi_them: goiThem_() }; }
+function db_(don, chi) { var t = thucDon_(); return { noi: t.noi, dinh_luong: t.dinh_luong, goi_them: t.goi_them, don: don || [], chi: chi || [] }; }
+function docNoi_() { return dong_('Noi').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), gia_ban: Number(r[2]), gia_von: so_(r[3]), dang_ban: dung_(r[4]), thanh_phan: String(r[5]).split(',').map(function (x) { return x.trim(); }).filter(String), da_duyet: dung_(r[6]) }; }); }
 function dinhLuong_() { return dong_('DinhLuong').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), da_duyet: dung_(r[4]) }; }); }
+function goiThem_() { return dong_('GoiThem').map(function (r) { return { ma: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), gia_ban: Number(r[4]), gia_von: so_(r[5]), dang_ban: dung_(r[6]), phien_ban: Number(r[7]) || 0 }; }); }
 // Đọc thẳng, không xếp hàng cùng khách: phiên bản chỉ đổi SAU khi ghi xong nên không bao giờ thấy cũ hơn ver.
 function tatCaDon_(ver) { return qua_('don' + ver, 600, function () { return dong_('DonHang').map(function (r) { return may_('DonHang', r); }); }, true); }
 function tatCaChi_() { return dong_('ThuChi').map(function (r) { return may_('ThuChi', r); }); }
 
 // ----- ghi (chỉ gọi trong khoa_) -----
+function dang_(d) { return d.map(function (x) { return typeof x !== 'number' ? '@' : x % 1 ? '0.##' : '#,##0'; }); } // '@' = chữ, chặn công thức
 function themDong_(ten, ds) { themNhieu_([[ten, ds]]); }
 // Thêm dòng vào nhiều sheet trong 1 lần đẩy (nhật ký đứng trước), xong đọc lại đối chiếu. kem(): lệnh ghi đi cùng lần đẩy đó.
 function themNhieu_(cap, kem) {
@@ -99,7 +106,7 @@ function themNhieu_(cap, kem) {
     return { s: s, h: h, ds: ds, o: o };
   });
   viec.forEach(function (v) {
-    v.o.setNumberFormats(v.ds.map(function (d) { return d.map(function (x) { return typeof x === 'number' ? '#,##0' : '@'; }); })); // '@' = chữ, chặn công thức
+    v.o.setNumberFormats(v.ds.map(dang_));
     v.o.setValues(v.ds);
   });
   if (kem) kem();
@@ -121,6 +128,32 @@ function suaDong_(ten, ma, viec, req, ai, sua) {
     doiPhienBan_(); return kq;
   });
 }
+// Cấu hình của chủ quán: sửa ô định lượng, thêm/sửa đồ gọi thêm. Core sửa trên bản đọc được, ở đây chỉ ghi dòng khác đi.
+var O_CAU_HINH = {
+  DinhLuong: { khoa: 'dinh_luong', o: function (x) { return [[3, x.luong == null ? '' : x.luong], [5, x.da_duyet]]; } },
+  GoiThem: { khoa: 'goi_them', o: function (x) { return dongGoiThem_(x).map(function (v, i) { return [i + 1, v]; }); } }
+};
+function dongGoiThem_(x) { return [x.ma, x.ten, x.luong, x.don_vi, x.gia_ban, x.gia_von == null ? '' : x.gia_von, x.dang_ban, x.phien_ban]; }
+function luuCauHinh_(viec, ten) {
+  return function (p, nguoi) {
+    return khoa_(function () {
+      var t = docThucDon_(), k = O_CAU_HINH[ten].khoa, truoc = JSON.parse(JSON.stringify(t[k]));
+      var kq = LauBoCore.xuLy(viec, p, { db: t, now: Date.now(), nguoi: nguoi });
+      var sua = [], them = t[k].slice(truoc.length); truoc.forEach(function (x, i) { if (JSON.stringify(x) !== JSON.stringify(t[k][i])) sua.push(i); });
+      if (!sua.length && !them.length) return kq;
+      var s = sheet_(ten), hang = [], c = s.getLastRow();
+      if (c > 1) s.getRange(2, 1, c - 1, 1).getValues().forEach(function (r, i) { if (r[0] !== '') hang.push(i + 2); });
+      if (hang.length !== truoc.length) throw new Error('Sheet ' + ten + ' vừa bị sửa tay trong lúc lưu');
+      var doi = sua.map(function (i) { return t[k][i]; }).concat(them);
+      themNhieu_([['NhatKy', [dongNhatKy_('nội bộ', viec, p.req_id, { loai: 'cau_hinh', ma: ten, truoc: sua.map(function (i) { return truoc[i]; }), sau: doi }, 'ma', nguoi.ten)]], [ten, them.map(dongGoiThem_)]], function () {
+        sua.forEach(function (i) { O_CAU_HINH[ten].o(t[k][i]).forEach(function (o) { s.getRange(hang[i], o[0], 1, 1).setNumberFormats([dang_([o[1]])]).setValues([[o[1]]]); }); });
+      });
+      nho_().remove(TIEN_TO + 'thucdon');
+      if (JSON.stringify(docThucDon_()[k]) !== JSON.stringify(t[k])) throw new Error('Sheet ' + ten + ' ghi xong đọc lại không khớp');
+      return kq;
+    });
+  };
+}
 // Yêu cầu đã ghi nhật ký: mã yêu cầu → {mã đơn/khoản, dòng nhật ký}. Dùng để chống trùng và khôi phục khi sập giữa 2 lần ghi.
 function daGhi_(viec) {
   var s = sheet_('NhatKy'), c = s.getLastRow(), d = Math.max(2, c - 599), m = {};
@@ -131,9 +164,10 @@ function banNhatKy_(x) { return JSON.parse(sheet_('NhatKy').getRange(x.hang, 1, 
 
 function tenTT_(ma) { return LauBoCore.TRANG_THAI.filter(function (t) { return t.ma === ma; })[0].ten; }
 function cach_(c) { return c === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'; }
+function mon_(d) { return d.mon.map(function (m) { return m.so_luong + ' x ' + m.ten; }).concat((d.them || []).map(function (m) { return 'thêm ' + m.so_luong + ' x ' + LauBoCore.tenThem(m); })).join(', '); }
 function dongDon_(d) {
   return [d.ma, d.ngay_dat, d.gio_dat, d.kenh, d.ten, d.sdt, d.hinh_thuc === 'lay' ? 'Tự lấy' : 'Giao', d.dia_chi, d.ngay_nhan, d.gio_nhan,
-    d.mon.map(function (m) { return m.so_luong + ' x ' + m.ten; }).join(', '), d.mon.reduce(function (t, m) { return t + m.so_luong * m.gia_ban; }, 0), d.phi_ship,
+    mon_(d), LauBoCore.tienHang(d), d.phi_ship,
     tenTT_(d.trang_thai), d.thu ? d.thu.ngay : '', d.thu ? cach_(d.thu.cach) : '', d.ghi_chu, JSON.stringify(d)];
 }
 function dongChi_(c) { return [c.id, c.ngay, c.nhom, c.so_tien, c.noi_dung, cach_(c.cach), c.ai, c.da_xoa ? 'Đã xóa' : '', JSON.stringify(c)]; }
@@ -152,7 +186,7 @@ function ghiLoi_(viec, er) {
 // Đối chiếu sổ chính với nhật ký: phát hiện mất dòng, trùng mã, bị sửa tay. Chỉ đọc.
 function doiChieu_() {
   var kq = { don: 0, chi: 0, nhat_ky: 0, loi: [] }, cuoi = {};
-  dong_('NhatKy').forEach(function (r) { kq.nhat_ky++; if (r[4] !== '' && r[7] !== '') cuoi['m' + r[4]] = String(r[7]); });
+  dong_('NhatKy').forEach(function (r) { kq.nhat_ky++; if (r[4] !== '' && r[7] !== '' && String(r[7]).indexOf('{"loai":"cau_hinh"') !== 0) cuoi['m' + r[4]] = String(r[7]); });
   ['DonHang', 'ThuChi'].forEach(function (ten) {
     var co = {};
     dong_(ten).forEach(function (r) {

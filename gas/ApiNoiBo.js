@@ -1,12 +1,12 @@
 /* API NỘI BỘ — bắt buộc đăng nhập (kiểm ở doPost). Quyền chủ/nhân viên kiểm trong Core. */
 function suaDon_(viec) {
   return function (p, nguoi) {
-    var noi = noi_();
-    return suaDong_('DonHang', String(p.ma), viec, p.req_id, nguoi.ten, function (d) { return LauBoCore.xuLy(viec, p, { db: { noi: noi, don: [d], chi: [] }, now: Date.now(), nguoi: nguoi }); });
+    var db = db_(); // đọc trước khi giữ khóa đơn
+    return suaDong_('DonHang', String(p.ma), viec, p.req_id, nguoi.ten, function (d) { return LauBoCore.xuLy(viec, p, { db: { noi: db.noi, goi_them: db.goi_them, don: [d], chi: [] }, now: Date.now(), nguoi: nguoi }); });
   };
 }
 function doc_(viec, canChi) {
-  return function (p, nguoi) { return LauBoCore.xuLy(viec, p, { db: { noi: noi_(), dinh_luong: viec === 'phieu-can' ? dinhLuong_() : [], don: tatCaDon_(phienBan_()), chi: canChi ? tatCaChi_() : [] }, now: Date.now(), nguoi: nguoi }); };
+  return function (p, nguoi) { return LauBoCore.xuLy(viec, p, { db: db_(tatCaDon_(phienBan_()), canChi ? tatCaChi_() : []), now: Date.now(), nguoi: nguoi }); };
 }
 var API_NOI_BO = {
   // ver giống bản máy khách đang giữ → không đọc Sheet. Đơn cũ hơn 45 ngày, đã xong thì không tải.
@@ -34,7 +34,9 @@ var API_NOI_BO = {
     if (r.loi) throw r.loi;
     return LauBoCore.xuLy('don-ds', {}, { db: { don: [r.don] }, now: Date.now(), nguoi: nguoi }).don[0];
   },
-  'don-trang-thai': suaDon_('don-trang-thai'), 'don-ship': suaDon_('don-ship'), 'don-thu': suaDon_('don-thu'),
+  'don-trang-thai': suaDon_('don-trang-thai'), 'don-ship': suaDon_('don-ship'), 'don-thu': suaDon_('don-thu'), 'don-them': suaDon_('don-them'),
+  'thuc-don': function (p, nguoi) { return LauBoCore.xuLy('thuc-don', {}, { db: db_(), now: Date.now(), nguoi: nguoi }); },
+  'dinh-luong-luu': luuCauHinh_('dinh-luong-luu', 'DinhLuong'), 'goi-them-luu': luuCauHinh_('goi-them-luu', 'GoiThem'),
   'phieu-can': doc_('phieu-can'), 'so-ngay': doc_('so-ngay', true), 'tong-quan': doc_('tong-quan', true),
   'chi-them': function (p, nguoi) {
     return khoa_(function () {

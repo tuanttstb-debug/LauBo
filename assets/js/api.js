@@ -2,7 +2,7 @@
    Có url: gọi máy chủ Apps Script (gas/Code.js). */
 var LauBoApi = (function () {
   'use strict';
-  var KHOA_DB = 'laubo_demo_v1', KHOA_PHIEN = 'laubo_demo_phien';
+  var KHOA_DB = 'laubo_demo_v2', KHOA_PHIEN = 'laubo_demo_phien';
   var TK = { chu: { mk: 'demo', ten: 'Chủ quán', quyen: 'chu' }, nhanvien: { mk: 'demo', ten: 'Nhân viên', quyen: 'nhanvien' } };
 
   // ===== DỮ LIỆU GIẢ — không có số thật của quán. Giá vốn, định lượng thật chỉ nằm ở Sheet. =====
@@ -20,14 +20,16 @@ var LauBoApi = (function () {
       if (x[1] > 2) dl.push({ ma_noi: x[0], ten: 'Óc bò', luong: 1, don_vi: 'bộ' });
       dl.push({ ma_noi: x[0], ten: 'Cốt nước', luong: null, don_vi: 'lít' }, { ma_noi: x[0], ten: 'Rau, nấm, đậu, mì', luong: null, don_vi: 'phần' });
     });
-    var db = { noi: noi, dinh_luong: dl, don: [], chi: [] }, chu = { ten: 'Chủ quán', quyen: 'chu' };
+    dl.forEach(function (x) { x.da_duyet = x.luong != null; });
+    var gt = [['T-1', 'Đuôi bò', 200, 'g', 90000, 60000], ['T-2', 'Thịt bò các loại', 200, 'g', 80000, 50000], ['T-3', 'Óc bò', 1, 'bộ', 60000, null], ['T-4', 'Mì', 1, 'phần', 15000, 8000]].map(function (g, i) { return { ma: g[0], ten: g[1], luong: g[2], don_vi: g[3], gia_ban: g[4], gia_von: g[5], dang_ban: i < 3, phien_ban: 1 }; });
+    var db = { noi: noi, dinh_luong: dl, goi_them: gt, don: [], chi: [] }, chu = { ten: 'Chủ quán', quyen: 'chu' };
     var TEN = ['Khách An', 'Khách Bình', 'Khách Chi', 'Khách Dũng', 'Khách Giang', 'Khách Hà', 'Khách Khánh', 'Khách Linh', 'Khách Minh', 'Khách Nga'];
     var n = 0;
     function don(cach, gioDat, gioNhan, nhanCach, mon, opt) {
       opt = opt || {}; var t = Date.parse(C.congNgay(h, -cach) + 'T' + gioDat + ':00+07:00'); n++;
       var ctx = { db: db, now: t, nguoi: chu };
       var p = { req_id: 'mau' + n, ten: TEN[n % 10], sdt: '09000000' + (n < 10 ? '0' : '') + n, hinh_thuc: opt.lay ? 'lay' : 'giao', dia_chi: 'Số ' + n + ' phố Ví Dụ',
-        ngay_nhan: C.congNgay(h, nhanCach - cach), gio_nhan: gioNhan, ghi_chu: opt.gc || '', phi_ship: opt.ship || 0, kenh: opt.kenh,
+        ngay_nhan: C.congNgay(h, nhanCach - cach), gio_nhan: gioNhan, ghi_chu: opt.gc || '', phi_ship: opt.ship || 0, kenh: opt.kenh, them: opt.them,
         mon: ['L600', 'L800', 'L1000'].map(function (m, i) { return { ma_noi: m, so_luong: mon[i] }; }) };
       var d = C.xuLy(opt.kenh ? 'don-tao' : 'dat-hang', p, ctx);
       (opt.tt || []).forEach(function (b) { C.xuLy('don-trang-thai', { ma: d.ma, den: b }, ctx); });
@@ -43,7 +45,7 @@ var LauBoApi = (function () {
     }
     // Đơn cho hôm nay, đặt từ hôm qua để giờ nhận luôn hợp lệ dù mở demo lúc nào.
     don(1, '19:05', '11:30', 1, [1, 0, 0], { tt: XONG, kenh: 'Điện thoại', ship: 15000 });
-    don(1, '20:15', '20:30', 1, [0, 1, 0], { tt: ['xac_nhan', 'dang_lam'], gc: 'Ít cay, thêm rau' });
+    don(1, '20:15', '20:30', 1, [0, 1, 0], { tt: ['xac_nhan', 'dang_lam'], gc: 'Ít cay, thêm rau', them: [{ ma: 'T-1', so_luong: 2 }] });
     don(1, '20:40', '21:00', 1, [2, 0, 1], { tt: ['xac_nhan'], kenh: 'Zalo', ship: 20000 });
     don(1, '21:10', '21:30', 1, [1, 0, 0], { lay: true });
     don(1, '21:30', '19:00', 2, [0, 0, 2], { gc: 'Gọi trước khi giao' });

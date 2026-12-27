@@ -59,4 +59,13 @@ dialog::backdrop{background:rgba(20,16,15,.6)}
 }
 @media print{body>*:not(#hop){display:none!important}#hop{position:static;max-height:none;width:auto}#hop .nut{display:none}}
 .don{cursor:pointer}
+@media(max-width:819px){.tabs button{position:relative}.dem-moi{position:absolute;top:2px;right:4px;margin:0;min-width:20px;padding:0 5px;font-size:12px;line-height:20px}}
+.rong{width:100%;margin-top:12px}.ba-set{display:grid;gap:0}
+.dl{border-top:1px solid var(--border);padding-top:12px;display:grid;gap:6px}.dl:first-of-type{border-top:0}.dl>label{font-weight:600}
+.dl2{display:flex;align-items:center;gap:10px}.dl2 .o{flex:0 1 110px}.dl2>span{min-width:34px;color:var(--text-2)}
+.tich{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}.dl2 .tich{margin-left:auto}
+.tich input{width:22px;height:22px;accent-color:var(--primary);flex:none}
+summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:'+';font-size:20px;margin-right:10px;color:var(--primary)}details[open]>summary::before{content:'−'}
+.fdon h3{font-size:17px}.fdon .chip{font-weight:600}
+@media(min-width:820px){.ba-set{grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}}
 @media print{.khong-in{display:none!important}}

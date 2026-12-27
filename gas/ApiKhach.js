@@ -1,6 +1,6 @@
 /* API KHÁCH — công khai, không cần đăng nhập. Chỉ đọc menu và thêm đơn. */
 var API_KHACH = {
-  'menu': function () { return LauBoCore.xuLy('menu', {}, { db: { noi: noi_() }, now: Date.now(), nguoi: null }); },
+  'menu': function () { return LauBoCore.xuLy('menu', {}, { db: db_(), now: Date.now(), nguoi: null }); },
   'dat-hang': function (p) { return datHang_(p); }
 };
 var SO_KHE = 400;
@@ -11,7 +11,7 @@ var SO_KHE = 400;
 function datHang_(p) {
   var n = nho_(), req = String(p.req_id || '').slice(0, 60), kXong = TIEN_TO + 'xong:' + req, x = req && n.get(kXong);
   if (x) return JSON.parse(x);
-  try { LauBoCore.xuLy('dat-hang', p, { db: { noi: noi_(), don: [], chi: [] }, now: Date.now(), nguoi: null }); }
+  try { LauBoCore.xuLy('dat-hang', p, { db: db_(), now: Date.now(), nguoi: null }); }
   catch (e) { // đơn đã ghi từ trước nhưng giờ nhận vừa trôi qua: vẫn trả lại mã cũ
     if (!e.truong || !/^(ngay_nhan|gio_nhan|mon)$/.test(e.truong) || !req) throw e;
     var cu = khoa_(function () { var c = daGhi_('Tạo đơn')['r' + req]; return c && viTri_('DonHang')[c.ma] ? banNhatKy_(c) : null; });
@@ -35,13 +35,13 @@ function datHang_(p) {
   if (kq.loi) throw kq.loi;
   return kq.don;
 }
-function gonDon_(d) { return { ma: d.ma, tong: d.mon.reduce(function (t, m) { return t + m.gia_ban * m.so_luong; }, 0) + d.phi_ship, ngay_nhan: d.ngay_nhan, gio_nhan: d.gio_nhan }; }
+function gonDon_(d) { return { ma: d.ma, tong: LauBoCore.tongDon(d), ngay_nhan: d.ngay_nhan, gio_nhan: d.gio_nhan }; }
 
 // Tạo 1 hoặc nhiều đơn trong 1 lần ghi. Dùng chung cho khách và nhập tay. Gọi trong khoa_.
 function taoDon_(ds, api, viec, nguoi) {
   var viTri = viTri_('DonHang'), daCo = daGhi_('Tạo đơn'), maDung = Object.keys(viTri), nk = [], them = [], moi = [];
   Object.keys(daCo).forEach(function (k) { maDung.push(daCo[k].ma); }); // mã đã cấp thì không cấp lại, kể cả khi dòng đơn bị xóa
-  var db = { noi: noi_(), chi: [], don: duoi_('DonHang', 320).map(function (r) { try { return may_('DonHang', r); } catch (e) { return null; } }).filter(Boolean) };
+  var db = db_(duoi_('DonHang', 320).map(function (r) { try { return may_('DonHang', r); } catch (e) { return null; } }).filter(Boolean));
   var kq = ds.map(function (p) {
     var cu = daCo['r' + String(p.req_id).slice(0, 60)];
     if (cu) { var x = banNhatKy_(cu); if (!viTri[cu.ma]) { them.push(x); viTri[cu.ma] = 1; } return { don: x }; } // có nhật ký mà thiếu dòng đơn: lần trước sập giữa chừng, ghi bù

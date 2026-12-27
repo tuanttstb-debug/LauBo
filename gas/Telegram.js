@@ -4,7 +4,7 @@ var GIAN_CACH = 3500;
 // Gọi trong khoa_. Trả true nếu lượt chạy này phải đi gửi.
 function xepTelegram_(ds) {
   if (TIEN_TO || !ds.length) return false;
-  var n = nho_(), cho = JSON.parse(n.get('tele_cho') || '[]').concat(ds.map(function (d) { return d.ma + ': ' + d.mon.map(function (m) { return m.so_luong + ' x ' + m.ten; }).join(', ') + ', nhận ' + d.gio_nhan + ' ngày ' + d.ngay_nhan.split('-').reverse().join('/'); }));
+  var n = nho_(), cho = JSON.parse(n.get('tele_cho') || '[]').concat(ds.map(function (d) { return d.ma + ': ' + mon_(d) + ', nhận ' + d.gio_nhan + ' ngày ' + d.ngay_nhan.split('-').reverse().join('/'); }));
   n.put('tele_cho', JSON.stringify(cho), 600);
   if (n.get('tele_giu')) return false; // đã có lượt khác sắp gửi, sẽ gửi kèm
   n.put('tele_giu', '1', 30); return true;
