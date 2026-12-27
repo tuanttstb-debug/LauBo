@@ -36,7 +36,7 @@ var API_NOI_BO = {
   },
   'don-trang-thai': suaDon_('don-trang-thai'), 'don-ship': suaDon_('don-ship'), 'don-thu': suaDon_('don-thu'), 'don-them': suaDon_('don-them'),
   'thuc-don': function (p, nguoi) { return LauBoCore.xuLy('thuc-don', {}, { db: db_(), now: Date.now(), nguoi: nguoi }); },
-  'dinh-luong-luu': luuCauHinh_('dinh-luong-luu', 'DinhLuong'), 'goi-them-luu': luuCauHinh_('goi-them-luu', 'GoiThem'),
+  'dinh-luong-luu': luuCauHinh_('dinh-luong-luu', 'DinhLuong'), 'goi-them-luu': luuCauHinh_('goi-them-luu', 'GoiThem'), 'set-luu': luuCauHinh_('set-luu', 'GoiThem'),
   'phieu-can': doc_('phieu-can'), 'so-ngay': doc_('so-ngay', true), 'tong-quan': doc_('tong-quan', true),
   'chi-them': function (p, nguoi) {
     return khoa_(function () {

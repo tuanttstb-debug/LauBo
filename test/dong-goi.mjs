@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const goc = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), ra = path.join(goc, 'ban-gui'); fs.mkdirSync(ra, { recursive: true });
 for (const [vao, ten] of [['index.html', 'LauBo_trang-khach.html'], ['quan-ly/index.html', 'LauBo_quan-ly.html']]) {
-  const cho = path.dirname(path.join(goc, vao)), doc = f => fs.readFileSync(path.resolve(cho, f), 'utf8');
+  const cho = path.dirname(path.join(goc, vao)), doc = f => fs.readFileSync(path.resolve(cho, f.split('?')[0]), 'utf8');
   let h = fs.readFileSync(path.join(goc, vao), 'utf8');
   h = h.replace(/<link rel="stylesheet" href="((?!https)[^"]+)">/g, (_, f) => `<style>${doc(f)}</style>`)
     .replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${doc(f).replace(/<\/script/gi, '<\\/script')}</script>`)

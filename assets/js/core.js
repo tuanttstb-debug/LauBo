@@ -94,26 +94,31 @@ var LauBoCore = (function () {
     return o;
   }
 
-  // ds = [{ma, so_luong}]. Giá lấy từ bảng của quán. Dòng đã có trong đơn (cu) giữ giá đã báo khách.
-  function gopThem(ctx, ds, cu) {
-    var ra = [];
+  function choSet(g, maNoi) { return !g.set || g.set.indexOf(maNoi) >= 0; } // chủ quán chọn món nào gọi thêm được với set nào
+  function timThem(ds, ma, maNoi) { return ds.filter(function (x) { return x.ma === ma && (x.ma_noi || '') === maNoi; })[0] || null; }
+  // ds = [{ma, ma_noi, so_luong}], mon = các nồi trong đơn. Giá lấy từ bảng của quán. Dòng đã có trong đơn (cu) giữ giá đã báo khách.
+  function gopThem(ctx, ds, cu, mon) {
+    var ra = []; cu = cu || [];
     (Array.isArray(ds) ? ds : []).forEach(function (m) {
       var n = Number(m && m.so_luong), ma = String(m && m.ma);
       if (n === 0) return;
       if (!isFinite(n) || n < 0 || Math.floor(n) !== n) throw loi('Số phần gọi thêm chưa đúng.', 'mon');
-      var co = tim(ra, 'ma', ma); if (co) { co.so_luong += n; return; }
-      ra.push({ ma: ma, so_luong: n });
+      var noi = String(m.ma_noi || ''), g = tim(ctx.db.goi_them || [], 'ma', ma);
+      if (!noi && g && !timThem(cu, ma, '')) mon.some(function (x) { if (choSet(g, x.ma_noi)) noi = x.ma_noi; return noi; }); // trang cũ chưa gửi ma_noi: gắn vào nồi đầu tiên nhận món này
+      if (noi && !tim(mon, 'ma_noi', noi)) throw loi('Đồ gọi thêm đang gắn với nồi không có trong đơn.', 'mon');
+      var co = timThem(ra, ma, noi); if (co) { co.so_luong += n; return; }
+      ra.push({ ma: ma, ma_noi: noi, so_luong: n });
     });
     return ra.map(function (m) {
       if (m.so_luong > MAX_PHAN) throw loi('Mỗi món gọi thêm tối đa ' + MAX_PHAN + ' phần.', 'mon');
-      var c = tim(cu || [], 'ma', m.ma), g = tim(ctx.db.goi_them || [], 'ma', m.ma), ban = g && g.dang_ban;
+      var c = timThem(cu, m.ma, m.ma_noi), g = tim(ctx.db.goi_them || [], 'ma', m.ma), ban = g && g.dang_ban && choSet(g, m.ma_noi);
       if (!ban && !(c && m.so_luong <= c.so_luong)) throw loi('Món gọi thêm này quán đang tạm hết.', 'mon');
       if (c) { c = JSON.parse(JSON.stringify(c)); c.so_luong = m.so_luong; return c; }
-      return { ma: g.ma, ten: g.ten, luong: g.luong, don_vi: g.don_vi, so_luong: m.so_luong, gia_ban: g.gia_ban, gia_von: null };
+      return { ma: g.ma, ma_noi: m.ma_noi, ten_noi: tim(mon, 'ma_noi', m.ma_noi).ten, ten: g.ten, luong: g.luong, don_vi: g.don_vi, so_luong: m.so_luong, gia_ban: g.gia_ban, gia_von: null };
     });
   }
   function chotVonThem(ctx, m) { var g = tim(ctx.db.goi_them || [], 'ma', m.ma); m.gia_von = g && typeof g.gia_von === 'number' ? g.gia_von : null; }
-  function tenThem(m) { return m.ten + ' ' + String(m.luong).replace('.', ',') + ' ' + m.don_vi; }
+  function tenThem(m) { return m.ten + ' ' + String(m.luong).replace('.', ',') + ' ' + m.don_vi + (m.ten_noi ? ' (' + m.ten_noi + ')' : ''); }
 
   function taoDon(ctx, p, tuWeb) {
     var db = ctx.db, nay = gioVN(ctx.now), reqId = chuoi(p.req_id, 60);
@@ -149,7 +154,7 @@ var LauBoCore = (function () {
     if (!mon.length) throw loi('Chọn ít nhất 1 nồi lẩu.', 'mon');
     if (soNoi({ mon: mon }) > MAX_NOI) throw loi('Đơn trên ' + MAX_NOI + ' nồi, mời gọi trực tiếp cho quán.', 'mon');
 
-    var them = gopThem(ctx, p.them);
+    var them = gopThem(ctx, p.them, null, mon);
 
     if (tuWeb) {
       var web = db.don.filter(function (d) { return d.kenh === 'Web' && ctx.now - d.tao_luc < 600000; });
@@ -204,7 +209,16 @@ var LauBoCore = (function () {
   }
 
   function dongCua(ctx, maNoi) { return (ctx.db.dinh_luong || []).filter(function (x) { return x.ma_noi === maNoi; }).map(function (x) { return { ten: x.ten, luong: x.luong, don_vi: x.don_vi, da_duyet: !!x.da_duyet }; }); }
-  function gonThem(m) { return { ma: m.ma, ten: m.ten, luong: m.luong, don_vi: m.don_vi, gia_ban: m.gia_ban, so_luong: m.so_luong }; }
+  function gonThem(m) { return { ma: m.ma, ma_noi: m.ma_noi || '', ten_noi: m.ten_noi || '', ten: m.ten, luong: m.luong, don_vi: m.don_vi, gia_ban: m.gia_ban, so_luong: m.so_luong }; }
+  // Mọi món còn chọn được cho đơn: từng nồi trong đơn × món chủ quán cho gọi thêm với nồi đó.
+  function chonThem(ctx, d) {
+    var ra = doThem(d).map(gonThem);
+    d.mon.forEach(function (n) { (ctx.db.goi_them || []).forEach(function (g) {
+      if (!g.dang_ban || !choSet(g, n.ma_noi) || timThem(ra, g.ma, n.ma_noi)) return;
+      var x = gonThem(g); x.ma_noi = n.ma_noi; x.ten_noi = n.ten; x.so_luong = 0; ra.push(x);
+    }); });
+    return ra;
+  }
   function thucDon(ctx) {
     var chu = ctx.nguoi.quyen === 'chu';
     return { noi: ctx.db.noi.map(function (n) { return { ma_noi: n.ma_noi, ten: n.ten, gia_ban: n.gia_ban, dang_ban: n.dang_ban, dong: dongCua(ctx, n.ma_noi) }; }),
@@ -217,7 +231,7 @@ var LauBoCore = (function () {
       return { noi: ctx.db.noi.map(function (n) {
         return { ma_noi: n.ma_noi, ten: n.ten, gia_ban: n.gia_ban, dang_ban: n.dang_ban, thanh_phan: n.thanh_phan,
           dinh_luong: dongCua(ctx, n.ma_noi).filter(function (x) { return x.da_duyet && x.luong > 0; }).map(function (x) { return { ten: x.ten, luong: x.luong, don_vi: x.don_vi }; }) };
-      }), goi_them: (ctx.db.goi_them || []).filter(function (g) { return g.dang_ban; }).map(function (g) { return { ma: g.ma, ten: g.ten, luong: g.luong, don_vi: g.don_vi, gia_ban: g.gia_ban }; }) };
+      }), goi_them: (ctx.db.goi_them || []).filter(function (g) { return g.dang_ban && (!g.set || g.set.length); }).map(function (g) { return { ma: g.ma, ten: g.ten, luong: g.luong, don_vi: g.don_vi, gia_ban: g.gia_ban, set: g.set }; }) };
     },
     'dat-hang': function (ctx, p) {
       if (chuoi(p.website, 10)) throw loi('Không gửi được đơn.'); // ô bẫy bot, người thật không thấy
@@ -253,12 +267,12 @@ var LauBoCore = (function () {
     },
     // Gửi cả danh sách đồ thêm mong muốn, không gửi phần chênh: bấm lặp không cộng dồn.
     'don-them': function (ctx, p) {
-      can(ctx); var d = layDon(ctx, p.ma), cu = doThem(d), moi = gopThem(ctx, p.them, cu);
-      var gon = function (ds) { return JSON.stringify(ds.map(function (m) { return m.ma + ':' + m.so_luong; }).sort()); };
+      can(ctx); var d = layDon(ctx, p.ma), cu = doThem(d), moi = gopThem(ctx, p.them, cu, d.mon);
+      var gon = function (ds) { return JSON.stringify(ds.map(function (m) { return m.ma + ':' + (m.ma_noi || '') + ':' + m.so_luong; }).sort()); };
       if (gon(cu) === gon(moi)) return xemDon(d, ctx.nguoi.quyen); dungBan(d, p);
       if (d.thu) throw loi('Đơn đã thu tiền. Chủ quán cần bỏ thu trước khi sửa đồ gọi thêm.');
       if (d.trang_thai === 'huy') throw loi('Đơn đã hủy, không sửa đồ gọi thêm được.');
-      if (d.trang_thai !== 'moi') moi.forEach(function (m) { if (!tim(cu, 'ma', m.ma)) chotVonThem(ctx, m); });
+      if (d.trang_thai !== 'moi') moi.forEach(function (m) { if (!timThem(cu, m.ma, m.ma_noi || '')) chotVonThem(ctx, m); });
       d.them = moi;
       ghi(d, ctx, 'Gọi thêm: ' + (moi.map(function (m) { return m.so_luong + ' × ' + tenThem(m); }).join(', ') || 'bỏ hết'));
       return xemDon(d, ctx.nguoi.quyen);
@@ -278,7 +292,7 @@ var LauBoCore = (function () {
       can(ctx); var d = layDon(ctx, p.ma);
       return { ma: d.ma, noi: d.mon.map(function (m) { return { ten: m.ten, so_luong: m.so_luong, dong: dongCua(ctx, m.ma_noi) }; }),
         them: doThem(d).map(gonThem),
-        chon: doThem(d).map(gonThem).concat((ctx.db.goi_them || []).filter(function (g) { return g.dang_ban && !tim(doThem(d), 'ma', g.ma); }).map(function (g) { var x = gonThem(g); x.so_luong = 0; return x; })) };
+        chon: chonThem(ctx, d) };
     },
     'thuc-don': function (ctx) { can(ctx); return thucDon(ctx); },
     // Sửa cả bảng định lượng của 1 set. cu_*: số máy khách đang thấy, khác số hiện tại thì từ chối.
@@ -306,11 +320,29 @@ var LauBoCore = (function () {
       var ma = p.ma ? String(p.ma) : 'T-' + req, g = tim(ds, 'ma', ma);
       if (p.ma && !g) throw loi('Không tìm thấy món này. Mời tải lại.');
       if (ds.some(function (x) { return x.ma !== ma && x.ten.toLowerCase() === ten.toLowerCase() && x.luong === luong && x.don_vi === p.don_vi; })) throw loi('Đã có món ' + ten + ' cùng định lượng này.', 'ten');
-      var moi = { ma: ma, ten: ten, luong: luong, don_vi: p.don_vi, gia_ban: ban, gia_von: von, dang_ban: !!p.dang_ban };
+      var set = ctx.db.noi.map(function (n) { return n.ma_noi; }); // không gửi set: món mới bán với mọi set, món cũ giữ nguyên
+      if (Array.isArray(p.set)) set = set.filter(function (x) { return p.set.indexOf(x) >= 0; }); else if (g && g.set) set = g.set;
+      var moi = { ma: ma, ten: ten, luong: luong, don_vi: p.don_vi, gia_ban: ban, gia_von: von, dang_ban: !!p.dang_ban, set: set };
       if (!g) { if (ds.length >= MAX_MON_THEM) throw loi('Tối đa ' + MAX_MON_THEM + ' món gọi thêm.'); moi.phien_ban = 1; ds.push(moi); return thucDon(ctx); }
-      if (Object.keys(moi).every(function (k) { return g[k] === moi[k]; })) return thucDon(ctx);
+      if (Object.keys(moi).every(function (k) { return JSON.stringify(g[k]) === JSON.stringify(moi[k]); })) return thucDon(ctx);
       if (p.ma && Number(p.phien_ban) !== g.phien_ban) throw loi('Món này vừa được sửa ở máy khác. Mời đóng rồi mở lại.', 'phien_ban');
       Object.keys(moi).forEach(function (k) { g[k] = moi[k]; }); g.phien_ban++;
+      return thucDon(ctx);
+    },
+    // Cài đặt 1 set: chon = bật/tắt món có sẵn cho set này (cu = máy khách đang thấy), moi = món tạo nhanh, bán riêng với set này.
+    'set-luu': function (ctx, p) {
+      can(ctx, 'chu'); if (!tim(ctx.db.noi, 'ma_noi', p.ma_noi)) throw loi('Không tìm thấy set này.');
+      var req = chuoi(p.req_id, 50); if (!req) throw loi('Thiếu mã gửi. Mời tải lại trang.');
+      (Array.isArray(p.chon) ? p.chon : []).forEach(function (c) {
+        var g = tim(ctx.db.goi_them, 'ma', String(c.ma)); if (!g) throw loi('Không tìm thấy món này. Mời tải lại.');
+        var co = choSet(g, p.ma_noi); if (co === !!c.bat) return;
+        if (co !== !!c.cu) throw loi('Món ' + g.ten + ' vừa được sửa ở máy khác. Mời đóng rồi mở lại.', 'phien_ban');
+        g.set = ctx.db.noi.map(function (n) { return n.ma_noi; }).filter(function (x) { return x === p.ma_noi ? c.bat : choSet(g, x); }); g.phien_ban++;
+      });
+      (Array.isArray(p.moi) ? p.moi : []).forEach(function (m, i) {
+        try { VIEC['goi-them-luu'](ctx, { req_id: req + '-' + i, ten: m.ten, luong: m.luong, don_vi: m.don_vi, gia_ban: m.gia_ban, gia_von: m.gia_von, dang_ban: true, set: [p.ma_noi], phien_ban: null }); }
+        catch (e) { if (e.nghiepVu) e.message = chuoi(m.ten, 40) + ': ' + e.message; throw e; }
+      });
       return thucDon(ctx);
     },
     'so-ngay': function (ctx, p) { can(ctx, 'chu'); return soNgay(ctx, p.ngay); },

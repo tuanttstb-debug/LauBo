@@ -5,7 +5,7 @@
 var BANG = {
   Noi: ['ma_noi', 'ten', 'gia_ban', 'gia_von', 'dang_ban', 'thanh_phan', 'da_duyet'],
   DinhLuong: ['ma_noi', 'ten', 'luong', 'don_vi', 'da_duyet'],
-  GoiThem: ['ma', 'ten', 'luong', 'don_vi', 'gia_ban', 'gia_von', 'dang_ban', 'phien_ban'],
+  GoiThem: ['ma', 'ten', 'luong', 'don_vi', 'gia_ban', 'gia_von', 'dang_ban', 'phien_ban', 'cho_set'],
   DonHang: ['Mã đơn', 'Ngày đặt', 'Giờ đặt', 'Kênh', 'Khách', 'SĐT', 'Cách nhận', 'Địa chỉ', 'Ngày nhận', 'Giờ nhận', 'Món', 'Tiền lẩu', 'Phí ship', 'Trạng thái', 'Ngày thu', 'Cách thu', 'Ghi chú', 'DỮ LIỆU MÁY (không sửa)'],
   ThuChi: ['Mã', 'Ngày', 'Nhóm', 'Số tiền', 'Nội dung', 'Trả bằng', 'Người ghi', 'Đã xóa', 'DỮ LIỆU MÁY (không sửa)'],
   TaiKhoan: ['tai_khoan', 'ten', 'quyen', 'muoi', 'bam', 'dang_dung'],
@@ -88,7 +88,7 @@ function docThucDon_() { return { noi: docNoi_(), dinh_luong: dinhLuong_(), goi_
 function db_(don, chi) { var t = thucDon_(); return { noi: t.noi, dinh_luong: t.dinh_luong, goi_them: t.goi_them, don: don || [], chi: chi || [] }; }
 function docNoi_() { return dong_('Noi').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), gia_ban: Number(r[2]), gia_von: so_(r[3]), dang_ban: dung_(r[4]), thanh_phan: String(r[5]).split(',').map(function (x) { return x.trim(); }).filter(String), da_duyet: dung_(r[6]) }; }); }
 function dinhLuong_() { return dong_('DinhLuong').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), da_duyet: dung_(r[4]) }; }); }
-function goiThem_() { return dong_('GoiThem').map(function (r) { return { ma: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), gia_ban: Number(r[4]), gia_von: so_(r[5]), dang_ban: dung_(r[6]), phien_ban: Number(r[7]) || 0 }; }); }
+function goiThem_() { return dong_('GoiThem').map(function (r) { return { ma: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), gia_ban: Number(r[4]), gia_von: so_(r[5]), dang_ban: dung_(r[6]), set: String(r[8] || '').split(',').filter(String), phien_ban: Number(r[7]) || 0 }; }); }
 // Đọc thẳng, không xếp hàng cùng khách: phiên bản chỉ đổi SAU khi ghi xong nên không bao giờ thấy cũ hơn ver.
 function tatCaDon_(ver) { return qua_('don' + ver, 600, function () { return dong_('DonHang').map(function (r) { return may_('DonHang', r); }); }, true); }
 function tatCaChi_() { return dong_('ThuChi').map(function (r) { return may_('ThuChi', r); }); }
@@ -133,7 +133,7 @@ var O_CAU_HINH = {
   DinhLuong: { khoa: 'dinh_luong', o: function (x) { return [[3, x.luong == null ? '' : x.luong], [5, x.da_duyet]]; } },
   GoiThem: { khoa: 'goi_them', o: function (x) { return dongGoiThem_(x).map(function (v, i) { return [i + 1, v]; }); } }
 };
-function dongGoiThem_(x) { return [x.ma, x.ten, x.luong, x.don_vi, x.gia_ban, x.gia_von == null ? '' : x.gia_von, x.dang_ban, x.phien_ban]; }
+function dongGoiThem_(x) { return [x.ma, x.ten, x.luong, x.don_vi, x.gia_ban, x.gia_von == null ? '' : x.gia_von, x.dang_ban, x.phien_ban, x.set.join(',')]; }
 function luuCauHinh_(viec, ten) {
   return function (p, nguoi) {
     return khoa_(function () {
@@ -141,7 +141,8 @@ function luuCauHinh_(viec, ten) {
       var kq = LauBoCore.xuLy(viec, p, { db: t, now: Date.now(), nguoi: nguoi });
       var sua = [], them = t[k].slice(truoc.length); truoc.forEach(function (x, i) { if (JSON.stringify(x) !== JSON.stringify(t[k][i])) sua.push(i); });
       if (!sua.length && !them.length) return kq;
-      var s = sheet_(ten), hang = [], c = s.getLastRow();
+      var s = sheet_(ten), hang = [], c = s.getLastRow(), cot = BANG[ten].length, dau = s.getRange(1, cot, 1, 1);
+      if (dau.getValues()[0][0] === '') dau.setValues([[BANG[ten][cot - 1]]]); // sheet tạo từ bản trước còn thiếu cột cuối
       if (c > 1) s.getRange(2, 1, c - 1, 1).getValues().forEach(function (r, i) { if (r[0] !== '') hang.push(i + 2); });
       if (hang.length !== truoc.length) throw new Error('Sheet ' + ten + ' vừa bị sửa tay trong lúc lưu');
       var doi = sua.map(function (i) { return t[k][i]; }).concat(them);

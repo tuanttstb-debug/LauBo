@@ -2,7 +2,7 @@
    Có url: gọi máy chủ Apps Script (gas/Code.js). */
 var LauBoApi = (function () {
   'use strict';
-  var KHOA_DB = 'laubo_demo_v2', KHOA_PHIEN = 'laubo_demo_phien';
+  var KHOA_DB = 'laubo_demo_v3', KHOA_PHIEN = 'laubo_demo_phien';
   var TK = { chu: { mk: 'demo', ten: 'Chủ quán', quyen: 'chu' }, nhanvien: { mk: 'demo', ten: 'Nhân viên', quyen: 'nhanvien' } };
 
   // ===== DỮ LIỆU GIẢ — không có số thật của quán. Giá vốn, định lượng thật chỉ nằm ở Sheet. =====
@@ -21,7 +21,7 @@ var LauBoApi = (function () {
       dl.push({ ma_noi: x[0], ten: 'Cốt nước', luong: null, don_vi: 'lít' }, { ma_noi: x[0], ten: 'Rau, nấm, đậu, mì', luong: null, don_vi: 'phần' });
     });
     dl.forEach(function (x) { x.da_duyet = x.luong != null; });
-    var gt = [['T-1', 'Đuôi bò', 200, 'g', 90000, 60000], ['T-2', 'Thịt bò các loại', 200, 'g', 80000, 50000], ['T-3', 'Óc bò', 1, 'bộ', 60000, null], ['T-4', 'Mì', 1, 'phần', 15000, 8000]].map(function (g, i) { return { ma: g[0], ten: g[1], luong: g[2], don_vi: g[3], gia_ban: g[4], gia_von: g[5], dang_ban: i < 3, phien_ban: 1 }; });
+    var gt = [['T-1', 'Đuôi bò', 200, 'g', 90000, 60000], ['T-2', 'Thịt bò các loại', 200, 'g', 80000, 50000], ['T-3', 'Óc bò', 1, 'bộ', 60000, null], ['T-4', 'Mì', 1, 'phần', 15000, 8000]].map(function (g, i) { return { ma: g[0], ten: g[1], luong: g[2], don_vi: g[3], gia_ban: g[4], gia_von: g[5], dang_ban: i < 3, phien_ban: 1, set: i === 2 ? ['L800', 'L1000'] : ['L600', 'L800', 'L1000'] }; });
     var db = { noi: noi, dinh_luong: dl, goi_them: gt, don: [], chi: [] }, chu = { ten: 'Chủ quán', quyen: 'chu' };
     var TEN = ['Khách An', 'Khách Bình', 'Khách Chi', 'Khách Dũng', 'Khách Giang', 'Khách Hà', 'Khách Khánh', 'Khách Linh', 'Khách Minh', 'Khách Nga'];
     var n = 0;

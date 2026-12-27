@@ -1,7 +1,11 @@
 # PROJECT STATE — Lẩu Bò
 
-**Cập nhật:** 2026-12-27 · **Version:** 0.4.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
+**Cập nhật:** 2026-12-27 · **Version:** 0.5.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.5.0 (2026-12-27): **cài đặt set**. Máy chủ triển khai trước, bản lùi @13 (v0.4.0).
+  - Mỗi set có nút "Cài đặt set": tích món nào khách gọi thêm được, thêm nhanh món từ bảng định lượng (điền giá). Việc mới `set-luu`; sheet `GoiThem` thêm cột `cho_set` (máy tự thêm).
+  - Trang khách: đồ gọi thêm mở ngay trong ô set đã chọn. Đồ thêm nay gắn với set (`them[].ma_noi`, `ten_noi`), thay cách gắn cả đơn ở v0.4.0; đơn cũ không có `ma_noi` vẫn sửa được.
+  - Tệp js/css trong 2 trang HTML có `?v=`: mỗi lần lên bản phải tăng số.
 - 🟡 v0.4.0 (2026-12-27): định lượng từng set + đồ gọi thêm. **Đã triển khai 2026-12-27** (máy chủ @13, bản lùi @12).
   - Tab "Thực đơn": chủ sửa định lượng, đánh dấu dòng nào khách thấy; thêm/sửa/ngừng bán đồ gọi thêm (lượng, giá bán, giá vốn 1 phần). Nhân viên chỉ xem.
   - Giá đơn = giá set + số phần × giá phần. Đồ thêm gắn vào cả đơn (`don.them`), sửa được tới trước khi thu tiền; dòng đã có giữ giá đã báo.

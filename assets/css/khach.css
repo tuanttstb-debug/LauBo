@@ -26,12 +26,10 @@ h2{font-size:clamp(26px,5.4vw,36px);line-height:1.2;font-weight:800;letter-spaci
 .dem output{min-width:34px;text-align:center;font-weight:700;font-size:20px}
 .noi li b{font-weight:700;white-space:nowrap}
 main{overflow-anchor:none}
-.goi-them{margin-top:34px}.goi-them h3{font-size:22px;letter-spacing:-.01em}.goi-them .phu{margin:4px 0 14px}
-.ds-them{display:grid;gap:10px}
-.mon-them{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;transition:border-color .15s}
-.mon-them.chon{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
-.mon-them>div:first-child{min-width:0;overflow-wrap:anywhere}.mon-them>div:first-child span{display:block;color:var(--text-2);font-size:15px}
-.gia-them{font-weight:700;grid-row:2}.mon-them .dem{grid-row:1/3;grid-column:2}
+.goi-them:not([hidden]){grid-column:1/-1;border-top:1.5px solid var(--border);padding-top:14px;display:grid;align-content:start}.goi-them h3{font-size:17px}.goi-them p{color:var(--text-2);font-size:15px;margin-bottom:4px}
+.mon-them{padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.mon-them+.mon-them{border-top:1px solid var(--border)}
+.mon-them.chon b,.mon-them.chon output{color:var(--primary)}
+.mon-them>div:first-child{min-width:0;overflow-wrap:anywhere}.mon-them>div:first-child>span{display:block;color:var(--text-2);font-size:15px}
 .het{font-weight:600;color:var(--text-2)}
 .dat{margin-top:52px;display:grid;gap:26px}
 form{display:grid;gap:18px}
@@ -61,8 +59,8 @@ footer div{max-width:1120px;margin:auto;padding:0 20px;display:grid;gap:6px}
 @media(min-width:820px){
   .dau::after{background:linear-gradient(90deg,rgba(20,16,15,.93) 0,rgba(20,16,15,.72) 34%,rgba(20,16,15,.05) 66%)}
   .loi-moi{padding:110px 20px 130px}
-  .ds-noi{grid-template-columns:repeat(3,1fr)}.ds-them{grid-template-columns:repeat(2,1fr)}
-  .noi{grid-template-rows:auto 1fr auto;grid-template-columns:1fr;align-items:start;padding:22px}
+  .ds-noi{grid-template-columns:repeat(3,1fr)}
+  .noi{grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:1fr;align-items:start;padding:22px}
   .noi ul{align-content:start}.gia{font-size:36px}
   form{grid-template-columns:1.5fr 1fr;gap:36px}.truong{display:grid;gap:18px}
   .tom{position:sticky;top:20px}
