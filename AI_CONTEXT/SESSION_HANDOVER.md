@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-27 — v0.4.0 định lượng, đồ gọi thêm · v0.5.0 cài đặt set
+- **Task completed:** khách xem định lượng từng set; chủ quán chọn món gọi thêm cho từng set; khách gọi thêm ngay trong ô set; đơn, phiếu cân ghi rõ đồ thêm thuộc set nào. Đã thử trọn 1 đơn trên máy chủ thật rồi hủy.
+- **Files changed:** `assets/js/`, `assets/css/`, `gas/`, `test/`, 2 file HTML.
+- **Decision made:** đồ thêm gắn với set qua `them[].ma_noi`; đơn cũ thiếu trường này vẫn chạy. Apps Script @14 = v0.5.0, bản lùi @13 = v0.4.0.
+- **Blocker:** chờ chủ quán chốt giá bán món gọi thêm.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** lên bản phải tăng số `?v=` ở 2 file HTML; đọc lại sổ so theo JSON nên thứ tự trường phải khớp. Chưa kiểm trên live: tài khoản Nhân viên, nhập đơn tay và thu tiền có đồ gọi thêm, Telegram, điện thoại thật.
+
 ## 2026-12-26 #3 — v0.3.0 chịu 100 người cùng lúc
 - **Task completed:** viết lại lớp ghi, tách API, nhật ký, lịch sử đơn, thử tải trên Google thật.
 - **Files changed:** `gas/`, `assets/js/`, `test/`.
