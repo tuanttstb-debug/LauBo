@@ -186,7 +186,7 @@ var LauBoCore = (function () {
   function soNgay(ctx, ngay) {
     if (!laNgay(ngay)) throw loi('Chọn ngày.', 'ngay');
     var thu = [], chi = ctx.db.chi.filter(function (c) { return c.ngay === ngay && !c.da_xoa; });
-    var r = { ngay: ngay, tien_hang: 0, phi_ship: 0, tien_mat: 0, chuyen_khoan: 0, tong_chi: 0, so_noi: 0, tien_them: 0, gia_von: 0, noi_thieu_gia_von: 0, theo_noi: {} };
+    var r = { ngay: ngay, tien_hang: 0, phi_ship: 0, tien_mat: 0, chuyen_khoan: 0, chua_ro: 0, tong_chi: 0, so_noi: 0, tien_them: 0, gia_von: 0, noi_thieu_gia_von: 0, theo_noi: {} };
     ctx.db.don.forEach(function (d) {
       if (!d.thu || d.thu.ngay !== ngay) return;
       var h = tienHang(d);

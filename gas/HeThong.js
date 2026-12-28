@@ -164,7 +164,7 @@ function daGhi_(viec) {
 function banNhatKy_(x) { return JSON.parse(sheet_('NhatKy').getRange(x.hang, 1, 1, BANG.NhatKy.length).getValues()[0][7]); }
 
 function tenTT_(ma) { return LauBoCore.TRANG_THAI.filter(function (t) { return t.ma === ma; })[0].ten; }
-function cach_(c) { return c === 'chuyen_khoan' ? 'Chuyển khoản' : 'Tiền mặt'; }
+function cach_(c) { return c === 'chuyen_khoan' ? 'Chuyển khoản' : c === 'chua_ro' ? 'Chưa rõ' : 'Tiền mặt'; }
 function mon_(d) { return d.mon.map(function (m) { return m.so_luong + ' x ' + m.ten; }).concat((d.them || []).map(function (m) { return 'thêm ' + m.so_luong + ' x ' + LauBoCore.tenThem(m); })).join(', '); }
 function dongDon_(d) {
   return [d.ma, d.ngay_dat, d.gio_dat, d.kenh, d.ten, d.sdt, d.hinh_thuc === 'lay' ? 'Tự lấy' : 'Giao', d.dia_chi, d.ngay_nhan, d.gio_nhan,
