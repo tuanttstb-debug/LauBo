@@ -1,7 +1,14 @@
 /* API KHÁCH — công khai, không cần đăng nhập. Chỉ đọc menu và thêm đơn. */
 var API_KHACH = {
   'menu': function () { return LauBoCore.xuLy('menu', {}, { db: db_(), now: Date.now(), nguoi: null }); },
-  'dat-hang': function (p) { return datHang_(p); }
+  'dat-hang': function (p) { return datHang_(p); },
+  // Sai quá 10 lần/10 phút với cùng 1 SĐT thì chặn dò mã. Đọc sổ qua đệm; đệm trống thì đọc trong khóa.
+  'tra-don': function (p) {
+    var n = nho_(), k = 'tra:' + String(p.sdt || '').replace(/\D/g, '').slice(-9), sai = Number(n.get(k) || 0), ver = phienBan_();
+    if (sai >= 10) throw loi_('Tra sai nhiều lần. Mời thử lại sau 10 phút.', 'tra');
+    try { return LauBoCore.xuLy('tra-don', p, { db: { don: qua_('don' + ver, 600, docDon_) }, now: Date.now(), nguoi: null }); }
+    catch (e) { if (e.truong === 'tra') n.put(k, String(sai + 1), 600); throw e; }
+  }
 };
 var SO_KHE = 400;
 

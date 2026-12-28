@@ -90,7 +90,8 @@ function docNoi_() { return dong_('Noi').map(function (r) { return { ma_noi: Str
 function dinhLuong_() { return dong_('DinhLuong').map(function (r) { return { ma_noi: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), da_duyet: dung_(r[4]) }; }); }
 function goiThem_() { return dong_('GoiThem').map(function (r) { return { ma: String(r[0]), ten: String(r[1]), luong: so_(r[2]), don_vi: String(r[3]), gia_ban: Number(r[4]), gia_von: so_(r[5]), dang_ban: dung_(r[6]), set: String(r[8] || '').split(',').filter(String), phien_ban: Number(r[7]) || 0 }; }); }
 // Đọc thẳng, không xếp hàng cùng khách: phiên bản chỉ đổi SAU khi ghi xong nên không bao giờ thấy cũ hơn ver.
-function tatCaDon_(ver) { return qua_('don' + ver, 600, function () { return dong_('DonHang').map(function (r) { return may_('DonHang', r); }); }, true); }
+function docDon_() { return dong_('DonHang').map(function (r) { return may_('DonHang', r); }); }
+function tatCaDon_(ver) { return qua_('don' + ver, 600, docDon_, true); }
 function tatCaChi_() { return dong_('ThuChi').map(function (r) { return may_('ThuChi', r); }); }
 
 // ----- ghi (chỉ gọi trong khoa_) -----
@@ -154,6 +155,17 @@ function luuCauHinh_(viec, ten) {
       return kq;
     });
   };
+}
+// Thêm hoặc sửa 1 tài khoản. sua(dòng cũ hoặc null) trả dòng mới. Nhật ký chỉ ghi việc, không ghi mật khẩu hay mã băm.
+function ghiTaiKhoan_(viec, req, ai, tk, sua) {
+  return khoa_(function () {
+    var s = sheet_('TaiKhoan'), v = s.getDataRange().getValues(), h = 0;
+    for (var i = 1; i < v.length; i++) if (String(v[i][0]).toLowerCase() === tk) { h = i + 1; break; }
+    var r = sua(h ? v[h - 1].slice(0, 6) : null), nk = [luc_(), String(req || '').slice(0, 60), 'nội bộ', viec + ' ' + tk, '', ai, 0, ''];
+    if (h) themNhieu_([['NhatKy', [nk]]], function () { s.getRange(h, 1, 1, 6).setNumberFormats([dang_(r)]).setValues([r]); });
+    else themNhieu_([['NhatKy', [nk]], ['TaiKhoan', [r]]]);
+    nho_().remove(TIEN_TO + 'taikhoan'); return r;
+  });
 }
 // Yêu cầu đã ghi nhật ký: mã yêu cầu → {mã đơn/khoản, dòng nhật ký}. Dùng để chống trùng và khôi phục khi sập giữa 2 lần ghi.
 function daGhi_(viec) {

@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-28 — v0.5.1 nạp số cũ · v0.6.0 tài khoản, theo dõi đơn, giao diện
+- **Task completed:** nạp sổ cũ 24–27/12; tài khoản; khách theo dõi đơn; tự tải; giao diện nội bộ mới.
+- **Files changed:** `assets/`, `gas/`, `test/`, 2 file HTML.
+- **Decision made:** cổng khách có thêm việc đọc `tra-don`, chỉ trả 1 đơn khi đúng mã + SĐT. `co-man.mjs` đo ô tích theo vùng nhãn.
+- **Blocker:** chờ tên quán, logo, SĐT, ảnh thật.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** `clasp push` không gỡ tệp nếu chỉ có tệp bị xóa, phải có 1 tệp đổi nội dung. Chưa kiểm trên tài khoản thật: đổi mật khẩu, thêm người dùng, chuông.
+
 ## 2026-12-27 — v0.4.0 định lượng, đồ gọi thêm · v0.5.0 cài đặt set
 - **Task completed:** khách xem định lượng từng set; chủ quán chọn món gọi thêm cho từng set; khách gọi thêm ngay trong ô set; đơn, phiếu cân ghi rõ đồ thêm thuộc set nào. Đã thử trọn 1 đơn trên máy chủ thật rồi hủy.
 - **Files changed:** `assets/js/`, `assets/css/`, `gas/`, `test/`, 2 file HTML.

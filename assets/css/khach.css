@@ -67,3 +67,17 @@ footer div{max-width:1120px;margin:auto;padding:0 20px;display:grid;gap:6px}
   .dinh{display:none}footer{padding-bottom:28px}main{padding-top:64px;padding-bottom:72px}
 }
 @media(max-width:819px){.truong{display:grid;gap:18px}}
+/* v0.6.0 */
+.buoc{list-style:none;display:grid;gap:12px;margin-bottom:44px;counter-reset:b}
+.buoc li{counter-increment:b;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.buoc li::before{content:counter(b);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--khoi);color:var(--nghe);font-weight:800;display:grid;place-items:center}
+.buoc b{font-size:17px}.buoc span{color:var(--text-2);font-size:15px;grid-column:2}
+.nho{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}.nho input{width:22px;height:22px;accent-color:var(--primary);flex:none}
+.theo{margin-top:56px;scroll-margin-top:16px}#ftra{align-items:end}
+.kq{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:20px;margin-top:20px;display:grid;gap:14px}
+.kq1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px}.kq1 b{font-size:22px;color:var(--primary)}.kq1 span{color:var(--text-2)}.kq ul{list-style:none;overflow-wrap:anywhere}
+.moc{list-style:none;display:grid;gap:0}.moc li{position:relative;padding:0 0 18px 34px;color:var(--text-2)}.moc li:last-child{padding-bottom:0}
+.moc li::before{content:'';position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;border:2px solid #B9AFAA;background:var(--surface);z-index:1}.moc li:not(:last-child)::after{content:'';position:absolute;left:13px;top:18px;bottom:-6px;width:2px;background:#D8D0CC}
+.moc .qua{color:var(--text)}.moc .qua::before{background:var(--primary);border-color:var(--primary)}.moc [aria-current]{font-weight:700}
+.huy{color:#8E1512;font-weight:600}
+@media(min-width:820px){.buoc{grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:56px}#ftra{grid-template-columns:1fr 1fr auto;gap:16px}#ftra .nut{min-height:48px}#ftra .loi{grid-column:1/-1}
+  .moc{grid-template-columns:repeat(4,1fr)}.moc li{padding:28px 10px 0 0}.moc li::before{left:0;top:0}.moc li:not(:last-child)::after{left:16px;right:0;top:7px;bottom:auto;width:auto;height:2px}}

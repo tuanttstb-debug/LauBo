@@ -47,5 +47,6 @@ var API_NOI_BO = {
     });
   },
   'chi-xoa': function (p, nguoi) { return suaDong_('ThuChi', String(p.id), p.khoi_phuc ? 'Khôi phục khoản chi' : 'Xóa khoản chi', p.req_id, nguoi.ten, function (c) { return LauBoCore.xuLy('chi-xoa', p, { db: { chi: [c] }, now: Date.now(), nguoi: nguoi }); }); },
+  'mk-doi': doiMatKhau_, 'tk-ds': dsTaiKhoan_, 'tk-them': themTaiKhoan_, 'tk-sua': suaTaiKhoan_,
   'doi-chieu': function (p, nguoi) { if (nguoi.quyen !== 'chu') throw loi_('Chỉ chủ quán dùng được phần này.', 'quyen'); return khoa_(doiChieu_); }
 };

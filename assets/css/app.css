@@ -4,7 +4,7 @@ body{padding-bottom:84px}
 .dn h1{font-size:26px;letter-spacing:-.02em}.dn p{color:var(--text-2);font-size:15px}
 .tren{background:var(--khoi);color:#fff}
 .tren>div{max-width:1120px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.tren b{font-size:19px;margin-right:auto}.tren span{font-size:14px;color:#DDD2CD}
+.tren b{font-size:19px;margin-right:auto}#luc{font-size:14px;color:#DDD2CD;font-weight:500;text-decoration:none}#luc.rot{color:#FFB4AE}
 .tren button{color:#fff;min-height:44px;padding:0 8px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .tabs{position:fixed;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;min-width:0;padding:0 4px;min-height:60px;font-weight:600;font-size:15px;color:var(--text-2);border-top:3px solid transparent}
@@ -72,3 +72,30 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 .gt-set{font-size:16px;margin-top:18px}.them-set{padding:2px 0 2px 14px;border-left:3px solid var(--border)}
 .tich.hang{display:flex;font-weight:600;padding:6px 0}.tich.hang+.tich.hang,.goi-y+.goi-y{border-top:1px solid var(--border)}.tich.hang>span{min-width:0;overflow-wrap:anywhere}.tich.hang small{display:block;font-weight:400;color:var(--text-2);font-size:14px}
 .ba-o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:2px 0 14px;align-items:end}.ba-o[hidden]{display:none}.ba-o label{font-size:14px}
+/* v0.6.0 */
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tabs svg{flex:none}
+.tren b{white-space:nowrap}.tren button{min-width:0}#ai{overflow-wrap:anywhere}
+.nut.vuong{width:48px;padding:0;font-size:24px}
+.nhom-chi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.nhom-chi span{background:var(--bg);border-radius:8px;padding:5px 10px;font-size:14px}
+.dn .tich{margin-top:-6px}
+@media(max-width:480px){.tren>div{gap:4px;padding:8px 12px}.tren button{font-size:14px;padding:0 6px}#luc{font-size:13px;text-align:right}.tabs button{font-size:13px}}
+#dsTK .dg{flex-wrap:wrap}#dsTK .dg>div{flex:1 1 200px}
+@media(max-width:600px){.dong-dau:has(.vuong) h1{flex-basis:100%}.dong-dau:has(.vuong) .o{flex:1}}
+@media(min-width:820px){.tabs button{flex-direction:row;gap:8px}}
+@media(min-width:1024px){
+  #app:not([hidden]){display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100dvh}
+  .tren{grid-column:1/-1}.tren>div{max-width:none;padding:12px 24px}
+  .tabs{flex-direction:column;border-bottom:0;border-right:1px solid var(--border);padding:16px 12px;gap:4px}.tabs::before,.tabs::after{display:none}
+  .tabs button{justify-content:flex-start;gap:12px;padding:0 14px;min-height:48px;border-bottom:0;border-radius:10px;font-size:16px}
+  .tabs button:hover{background:var(--bg)}.tabs button[aria-current=page]{background:var(--accent-light)}.dem-moi{margin-left:auto}
+  main{width:100%;margin:0 auto;padding:24px}
+}
+/* Nền tối: chỉ app nội bộ. Nút chính giữ đỏ đậm để chữ trắng đủ tương phản. */
+[data-theme=dark]{color-scheme:dark;--bg:#14100F;--surface:#211B19;--border:#3B322F;--text:#F2ECE9;--text-2:#BFB3AE;--primary:#F0807A;--accent-light:rgba(240,128,122,.14);--danger:#F0807A}
+[data-theme=dark] .nut-chinh{background:#B3201C;color:#fff}[data-theme=dark] .nut-vien{border-color:#5C504B}
+[data-theme=dark] .o input,[data-theme=dark] .o select,[data-theme=dark] .o textarea{border-color:#6B5E58}
+[data-theme=dark] .loi,[data-theme=dark] .canh,[data-theme=dark] .dg button{color:#FFA39D}
+[data-theme=dark] .gc{background:#3A2E14;color:#F6E3B4}[data-theme=dark] .loc button[aria-pressed=true]{background:#F2ECE9;color:#1F1715;border-color:#F2ECE9}
+[data-theme=dark] .t-moi{background:#4A1D1A;color:#FFC2BD}[data-theme=dark] .t-xac_nhan{background:#1B3148;color:#B9D8F5}[data-theme=dark] .t-dang_lam{background:#45330D;color:#FFDF9B}[data-theme=dark] .t-da_giao{background:#17391F;color:#B4E6C1}[data-theme=dark] .t-huy{background:#3B3330;color:#D3C8C3}
+[data-theme=dark] .cot i{background:#D9453F}[data-theme=dark] .toast{border:1px solid #5C504B}
+@media print{[data-theme=dark]{--surface:#fff;--text:#000;--text-2:#333;--border:#ccc}}

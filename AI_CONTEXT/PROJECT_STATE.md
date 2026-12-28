@@ -1,7 +1,12 @@
 # PROJECT STATE — Lẩu Bò
 
-**Cập nhật:** 2026-12-27 · **Version:** 0.5.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
+**Cập nhật:** 2026-12-28 · **Version:** 0.6.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.6.0 (2026-12-28): tài khoản, theo dõi đơn, khung giao diện mới. Bản lùi máy chủ @15 (v0.5.1).
+  - Tài khoản: đổi mật khẩu (`mk-doi`), chủ thêm/khóa/đặt lại (`tk-ds`, `tk-them`, `tk-sua`). Đổi mật khẩu là thoát mọi máy. Ghi qua `ghiTaiKhoan_`; nhật ký không chứa mật khẩu.
+  - Khách: `tra-don` công khai, phải đúng mã đơn + SĐT, sai 10 lần/10 phút thì chặn; không trả tên, địa chỉ, giá vốn. Trang nhớ thông tin trên máy khách, bỏ tích là xóa.
+  - Nội bộ: tự tải 30 giây, giờ cập nhật, báo mất mạng, chuông đơn mới, nền tối, menu trái từ 1024px, tổng chi theo nhóm.
+- v0.5.1 (2026-12-28): hiện được số liệu cũ "chưa rõ cách trả", đơn không SĐT. Đã nạp số bán, mua 24–27/12 vào sổ thật bằng script chạy 1 lần (đã gỡ).
 - 🟡 v0.5.0 (2026-12-27): **cài đặt set**. Máy chủ triển khai trước, bản lùi @13 (v0.4.0).
   - Mỗi set có nút "Cài đặt set": tích món nào khách gọi thêm được, thêm nhanh món từ bảng định lượng (điền giá). Việc mới `set-luu`; sheet `GoiThem` thêm cột `cho_set` (máy tự thêm).
   - Trang khách: đồ gọi thêm mở ngay trong ô set đã chọn. Đồ thêm nay gắn với set (`them[].ma_noi`, `ten_noi`), thay cách gắn cả đơn ở v0.4.0; đơn cũ không có `ma_noi` vẫn sửa được.

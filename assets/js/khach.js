@@ -83,6 +83,8 @@
     LauBoApi.goi('dat-hang', p).then(function (r) {
       $('maDon').textContent = r.ma;
       $('xongNd').textContent = 'Tiền hàng ' + tien(r.tong) + ', nhận lúc ' + r.gio_nhan + ' ngày ' + ngayDep(r.ngay_nhan) + '. Quán sẽ gọi vào số vừa điền để xác nhận trước khi nấu.';
+      if ($('nhoToi').checked) kho.setItem(KHACH, JSON.stringify({ ten: p.ten, sdt: p.sdt, dia_chi: p.dia_chi || nhoLay().dia_chi || '', ma: r.ma }));
+      moTra(r.ma, p.sdt);
       $('form').hidden = true; $('xong').hidden = false; $('xong').focus(); reqId = maMoi(); gio = {}; gioThem = {}; ve();
     }).catch(function (er) {
       var o = er.truong && $('e-' + er.truong);
@@ -91,6 +93,26 @@
       if (er.truong === 'mon') taiMenu(); // quán vừa đổi menu: bỏ món đã tắt khỏi giỏ
     }).then(function () { clearTimeout(dong); dangGui = false; $('gui').disabled = false; $('gui').textContent = 'Gửi đơn'; });
   });
+  // ===== THEO DÕI ĐƠN: tự hỏi lại mỗi 45 giây khi trang đang mở và đơn chưa xong =====
+  var BUOC = [['moi', 'Quán đã nhận đơn'], ['xac_nhan', 'Đã xác nhận'], ['dang_lam', 'Đang chuẩn bị'], ['da_giao', 'Đã giao']], tra = null, kho = LauBoApi.nho, KHACH = 'laubo_khach';
+  function nhoLay() { try { return JSON.parse(kho.getItem(KHACH)) || {}; } catch (e) { return {}; } }
+  function veTra(r) {
+    var v = BUOC.map(function (b) { return b[0]; }).indexOf(r.trang_thai), lay = r.hinh_thuc === 'lay';
+    $('kqTra').innerHTML = '<div class="kq"><div class="kq1"><b class="so">' + esc(r.ma) + '</b><span>Nhận ' + esc(r.gio_nhan) + ' ngày ' + ngayDep(r.ngay_nhan) + '</span></div>' +
+      (r.trang_thai === 'huy' ? '<p class="huy">Đơn đã hủy. Anh/chị cần nồi khác thì đặt đơn mới.</p>' : '<ol class="moc">' + BUOC.map(function (b, i) { return '<li class="' + (i <= v ? 'qua' : '') + '"' + (i === v ? ' aria-current="step"' : '') + '>' + (lay && i === 3 ? 'Đã lấy hàng' : b[1]) + '</li>'; }).join('') + '</ol>') +
+      '<ul>' + r.mon.map(function (m) { return '<li>' + m.so_luong + ' × ' + esc(m.ten) + '</li>'; }).join('') + '</ul><p>Tổng <b class="so">' + tien(r.tong) + '</b>' + (r.phi_ship ? ', gồm phí giao ' + tien(r.phi_ship) : lay || r.trang_thai !== 'moi' ? '' : ', chưa gồm phí giao') + (r.da_thu ? '. Đã thanh toán.' : '') + '</p></div>';
+  }
+  function traDon(ngam) {
+    return LauBoApi.goi('tra-don', tra).then(function (r) { veTra(r); $('e-tra').textContent = ''; if (r.trang_thai === 'da_giao' || r.trang_thai === 'huy') tra = null; })
+      .catch(function (e) { if (ngam) return; tra = null; $('kqTra').innerHTML = ''; $('e-tra').textContent = e.message; });
+  }
+  function moTra(ma, sdt) { $('tMa').value = ma; $('tSdt').value = sdt; tra = { ma: ma, sdt: sdt }; $('kqTra').innerHTML = '<p class="phu">Đang xem đơn…</p>'; return traDon(); }
+  $('ftra').addEventListener('submit', function (e) { e.preventDefault(); var n = e.target.querySelector('button'); if (n.disabled) return; n.disabled = true; moTra($('tMa').value.trim().toUpperCase(), $('tSdt').value).then(function () { n.disabled = false; }); });
+  setInterval(function () { if (tra && !document.hidden) traDon(true); }, 45000);
+  document.addEventListener('visibilitychange', function () { if (tra && !document.hidden) traDon(true); });
+  $('nhoToi').addEventListener('change', function () { if (!this.checked) kho.removeItem(KHACH); });
+  (function () { var k = nhoLay(); ['ten', 'sdt', 'dia_chi'].forEach(function (t) { if (k[t]) $(t).value = k[t]; }); if (k.ma) { $('tMa').value = k.ma; $('tSdt').value = k.sdt || ''; } })();
+
   $('datTiep').addEventListener('click', function () { $('xong').hidden = true; $('form').hidden = false; ve(); $('chon-noi').scrollIntoView(); });
 
   // Menu về sau khi khách đã kéo xuống điền đơn: phần trên dài thêm bao nhiêu thì kéo trang theo bấy nhiêu, không nhảy ô đang gõ.

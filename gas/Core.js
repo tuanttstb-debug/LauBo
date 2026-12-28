@@ -238,6 +238,13 @@ var LauBoCore = (function () {
       var d = taoDon({ db: ctx.db, now: ctx.now, nguoi: null, ma_da_dung: ctx.ma_da_dung }, p, true);
       return { ma: d.ma, tong: tongDon(d), ngay_nhan: d.ngay_nhan, gio_nhan: d.gio_nhan };
     },
+    // Khách tự tra đơn: phải đúng cả mã đơn lẫn SĐT. Không trả tên, địa chỉ, giá vốn.
+    'tra-don': function (ctx, p) {
+      var sdt = chuanSdt(p.sdt), d = tim(ctx.db.don, 'ma', chuoi(p.ma, 20).toUpperCase());
+      if (!d || d.sdt !== sdt) throw loi('Chưa tìm thấy đơn. Mời kiểm tra lại mã đơn và số điện thoại.', 'tra');
+      return { ma: d.ma, trang_thai: d.trang_thai, hinh_thuc: d.hinh_thuc, ngay_nhan: d.ngay_nhan, gio_nhan: d.gio_nhan, phi_ship: d.phi_ship, tong: tongDon(d), da_thu: !!d.thu,
+        mon: d.mon.map(function (m) { return { ten: m.ten, so_luong: m.so_luong }; }).concat(doThem(d).map(function (m) { return { ten: 'Thêm ' + tenThem(m), so_luong: m.so_luong }; })) };
+    },
     'don-ds': function (ctx) {
       can(ctx); var q = ctx.nguoi.quyen;
       return { don: ctx.db.don.map(function (d) { return xemDon(d, q); }) };

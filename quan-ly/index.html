@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Quản lý | Lẩu Bò</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("laubo_nen")||"light"}catch(e){}</script>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/css/brand.css?v=0.5.1"><link rel="stylesheet" href="../assets/css/tokens.css?v=0.5.1">
-<link rel="stylesheet" href="../assets/css/chung.css?v=0.5.1"><link rel="stylesheet" href="../assets/css/app.css?v=0.5.1">
+<link rel="stylesheet" href="../assets/css/brand.css?v=0.6.0"><link rel="stylesheet" href="../assets/css/tokens.css?v=0.6.0">
+<link rel="stylesheet" href="../assets/css/chung.css?v=0.6.0"><link rel="stylesheet" href="../assets/css/app.css?v=0.6.0">
 </head>
 <body>
 <noscript><p class="nojs">Trình xem này không chạy được trang. Mời bấm dấu ba chấm, chọn mở bằng Chrome hoặc Safari.</p></noscript>
@@ -20,16 +21,17 @@
     <p class="chi-demo">Demo: tài khoản <b>chu</b> hoặc <b>nhanvien</b>, mật khẩu <b>demo</b>.</p>
     <div class="o"><label for="tk">Tài khoản</label><input id="tk" autocomplete="username" autocapitalize="none"></div>
     <div class="o"><label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password"></div>
+    <label class="tich"><input type="checkbox" id="hienMk">Hiện mật khẩu</label>
     <div class="loi" id="edn" role="alert"></div>
     <button class="nut nut-chinh">Đăng nhập</button>
   </form>
 </div>
 <div id="app" hidden>
-  <header class="tren"><div><b>Lẩu Bò</b><span id="ai"></span><button id="thoat">Thoát</button></div></header>
+  <header class="tren"><div><b>Lẩu Bò</b><button id="luc" data-viec="tailai" title="Bấm để tải lại"></button><button id="ai" data-viec="taikhoan" title="Tài khoản và cài đặt"></button></div></header>
   <nav class="tabs" id="tabs" aria-label="Màn hình"></nav>
   <main id="man"></main>
 </div>
 <dialog id="hop" aria-labelledby="hopTen"></dialog>
 <div id="bao" role="status" aria-live="polite"></div>
-<script src="../assets/js/core.js?v=0.5.1"></script><script src="../assets/js/config.js?v=0.5.1"></script><script src="../assets/js/api.js?v=0.5.1"></script><script src="../assets/js/app.js?v=0.5.1"></script>
+<script src="../assets/js/core.js?v=0.6.0"></script><script src="../assets/js/config.js?v=0.6.0"></script><script src="../assets/js/api.js?v=0.6.0"></script><script src="../assets/js/app.js?v=0.6.0"></script>
 </body></html>

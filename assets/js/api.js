@@ -83,15 +83,26 @@ var LauBoApi = (function () {
   function goiMotLan(action, payload) {
     var p = phienThat(), cat = typeof AbortController !== 'undefined' ? new AbortController() : null, het = setTimeout(function () { if (cat) cat.abort(); }, 60000);
     // text/plain để trình duyệt không gửi yêu cầu dò trước (Apps Script không trả lời được loại đó).
-    return fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload, token: action === 'menu' || action === 'dat-hang' || !p ? undefined : p.token }), signal: cat ? cat.signal : undefined })
+    return fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, payload: payload, token: action === 'menu' || action === 'dat-hang' || action === 'tra-don' || !p ? undefined : p.token }), signal: cat ? cat.signal : undefined })
       .then(function (r) { return r.json(); })
       .catch(function () { clearTimeout(het); var e = new Error('Mạng chậm hoặc quán đang rất đông. Mời bấm lại, đơn không bị ghi trùng.'); e.thu_lai = true; throw e; })
       .then(function (r) {
         clearTimeout(het);
         if (!r.ok) { var e = new Error(r.loi); e.truong = r.truong; e.thu_lai = r.thu_lai; throw e; }
-        if (action === 'dang-nhap') nhoDai.setItem(KHOA_TOKEN, JSON.stringify(r.data));
+        if (action === 'dang-nhap' || action === 'mk-doi') nhoDai.setItem(KHOA_TOKEN, JSON.stringify(r.data));
         return r.data;
       });
+  }
+
+  // Bản demo: tài khoản chỉ đổi trong lần mở trang này.
+  function tkDemo(a, p, ng) {
+    var sai = function (m) { throw new Error(m); }, moi = function () { if (String(p.moi || '').length < 8) sai('Mật khẩu mới cần ít nhất 8 ký tự.'); return p.moi; };
+    if (!ng) sai('Phiên đăng nhập đã hết. Mời đăng nhập lại.');
+    if (a === 'mk-doi') { if (TK[ng.tk].mk !== p.cu) sai('Mật khẩu hiện tại chưa đúng.'); TK[ng.tk].mk = moi(); return ng; }
+    if (ng.quyen !== 'chu') sai('Chỉ chủ quán dùng được phần này.');
+    if (a === 'tk-them') { if (!/^[a-z0-9._-]{3,30}$/.test(p.tk)) sai('Tên tài khoản gồm 3 đến 30 chữ thường không dấu hoặc số.'); if (String(p.ten).trim().length < 2) sai('Nhập tên người dùng.'); if (Object.prototype.hasOwnProperty.call(TK, p.tk)) sai('Tài khoản ' + p.tk + ' đã có.'); TK[p.tk] = { mk: moi(), ten: p.ten, quyen: p.quyen === 'chu' ? 'chu' : 'nhanvien' }; }
+    if (a === 'tk-sua') { if (p.moi != null) TK[p.tk].mk = moi(); else TK[p.tk].khoa = !p.dang_dung; }
+    return { ds: Object.keys(TK).map(function (k) { return { tk: k, ten: TK[k].ten, quyen: TK[k].quyen, dang_dung: !TK[k].khoa, minh: k === ng.tk }; }) };
   }
 
   function goi(action, payload) {
@@ -102,8 +113,9 @@ var LauBoApi = (function () {
           if (action === 'dang-nhap') {
             var t = Object.prototype.hasOwnProperty.call(TK, payload.tk) ? TK[payload.tk] : null;
             if (!t || t.mk !== payload.mk) throw new Error('Sai tài khoản hoặc mật khẩu.');
-            var ng = { ten: t.ten, quyen: t.quyen }; nhoPhien.setItem(KHOA_PHIEN, JSON.stringify(ng)); return ok(ng);
+            if (t.khoa) throw new Error('Sai tài khoản hoặc mật khẩu.'); var ng = { tk: payload.tk, ten: t.ten, quyen: t.quyen }; nhoPhien.setItem(KHOA_PHIEN, JSON.stringify(ng)); return ok(ng);
           }
+          if (/^(mk|tk)-/.test(action)) return ok(tkDemo(action, payload, phien()));
           var db = doc(), kq = LauBoCore.xuLy(action, payload, { db: db, now: Date.now(), nguoi: phien() });
           luu(db); ok(JSON.parse(JSON.stringify(kq)));
         } catch (e) { hong(e); }
@@ -111,8 +123,8 @@ var LauBoApi = (function () {
     });
   }
   if (URL_API && typeof document !== 'undefined') [].forEach.call(document.querySelectorAll('.chi-demo'), function (x) { x.remove(); });
-  return { goi: goi, phien: URL_API ? phienThat : phien, mau: mau, demo: !URL_API,
-    thoat: function () { if (URL_API) nhoDai.removeItem(KHOA_TOKEN); else nhoPhien.removeItem(KHOA_PHIEN); },
+  return { goi: goi, phien: URL_API ? phienThat : phien, mau: mau, demo: !URL_API, nho: nhoDai, nhoTam: nhoPhien,
+    thoat: function () { nhoPhien.removeItem('laubo_don'); if (URL_API) nhoDai.removeItem(KHOA_TOKEN); else nhoPhien.removeItem(KHOA_PHIEN); },
     datLai: function () { nhoDai.removeItem(KHOA_DB); },
     khiDoi: function (f) { window.addEventListener('storage', function (e) { if (e.key === KHOA_DB) f(); }); } };
 })();
