@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-29 — v0.7.0 giao diện Hiển Quán
+- **Task completed:** trang khách theo thương hiệu quán, ảnh thật, hiệu ứng thao tác; sửa thông báo che nút ở trang quản lý.
+- **Files changed:** `index.html`, `assets/`, `test/`.
+- **Decision made:** ảnh, số người ăn từng nồi khai ở `config.js`; hiệu ứng tách riêng `hieu-ung.js`.
+- **Blocker:** chờ quán chốt định lượng, ảnh đủ set 800k.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** chưa thử trên điện thoại thật.
+
 ## 2026-12-28 — v0.5.1 nạp số cũ · v0.6.0 tài khoản, theo dõi đơn, giao diện
 - **Task completed:** nạp sổ cũ 24–27/12; tài khoản; khách theo dõi đơn; tự tải; giao diện nội bộ mới.
 - **Files changed:** `assets/`, `gas/`, `test/`, 2 file HTML.

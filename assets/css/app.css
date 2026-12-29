@@ -46,7 +46,7 @@ dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(560px,calc
 dialog::backdrop{background:rgba(20,16,15,.6)}
 .hd-dau{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.hd-dau h2{font-size:21px}
 .fdon{display:grid;gap:14px}.chan{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--khoi);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--khoi);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
 .toast.xau{background:#8E1512}
 @media(max-width:359px){main{padding:16px 12px}.the{padding:14px 12px}table{font-size:13px!important}.tabs button{font-size:14px}}
 @media(max-width:480px){table{font-size:14px}th{font-size:13px}}

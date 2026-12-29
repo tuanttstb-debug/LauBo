@@ -2,7 +2,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const goc = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), anh = process.argv[2];
 const { chromium } = createRequire(path.resolve(goc, '../SHTD-Dashboard/package.json'))('playwright');
-const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 // /that/ = chạy thật với máy chủ giả lập (cùng lõi); còn lại = demo
 globalThis.LauBoCore = createRequire(import.meta.url)('../assets/js/core.js'); const Mau = createRequire(import.meta.url)('../assets/js/api.js'); const dbThat = Mau.mau(Date.now()); let phienOk = true, tre = 400;
 const sv = http.createServer((q, r) => {

@@ -2,6 +2,12 @@
 
 **Cập nhật:** 2026-12-28 · **Version:** 0.6.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.7.0 (2026-12-29): trang khách mang thương hiệu **Hiển Quán**. Chỉ sửa web, máy chủ không đổi. Sửa luôn thông báo "Có đơn mới" che nút ở trang quản lý.
+  - Tên, logo, SĐT, khu vực giao, số người ăn, ảnh thật lấy từ Facebook quán. Ảnh gốc ở `D:\Công việc\Lau bo ho c Trang\TuLieu_FB_20261229\`.
+  - Ảnh và số người ăn từng nồi khai ở `gioi_thieu` trong `assets/js/config.js`. Màu gỗ, vàng đặt trong `khach.css` để không đổi trang quản lý.
+  - Hiệu ứng ở `assets/js/hieu-ung.js` và cuối `khach.css`: phóng to ảnh, báo đúng/sai khi rời ô, bước đã xong, chờ gửi, chép mã đơn. Hỏng tệp này vẫn đặt được đơn. Test: `node test/dong-goi.mjs && node test/hieu-ung.mjs`.
+  - Ảnh món là webp, cắt từ ảnh gốc của quán.
+  - Đã bỏ `noindex`. `dong-goi.mjs` gói được ảnh khai trong js.
 - 🟡 v0.6.0 (2026-12-28): tài khoản, theo dõi đơn, khung giao diện mới. Bản lùi máy chủ @15 (v0.5.1).
   - Tài khoản: đổi mật khẩu (`mk-doi`), chủ thêm/khóa/đặt lại (`tk-ds`, `tk-them`, `tk-sua`). Đổi mật khẩu là thoát mọi máy. Ghi qua `ghiTaiKhoan_`; nhật ký không chứa mật khẩu.
   - Khách: `tra-don` công khai, phải đúng mã đơn + SĐT, sai 10 lần/10 phút thì chặn; không trả tên, địa chỉ, giá vốn. Trang nhớ thông tin trên máy khách, bỏ tích là xóa.
