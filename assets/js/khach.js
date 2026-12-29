@@ -2,7 +2,7 @@
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, tien = function (n) { return n.toLocaleString('vi-VN') + 'đ'; };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-  var TP = { duoi: 'Đuôi bò', thit: 'Thịt bò các loại', gan: 'Gân, tim', tuy: 'Tủy bò', oc: 'Óc bò' };
+  var TP = { duoi: 'Đuôi bò + gân', thit: 'Thịt bò các loại', gan: 'Tim bò', tuy: 'Tủy bò', oc: 'Óc bò' }, TEN_CU = { duoi: 'Đuôi bò', gan: 'Gân, tim' }; // TEN_CU: tên khác vẫn nhận ra. Khách thấy đúng tên ở sheet DinhLuong.
   var menu = [], them = [], gio = {}, gioThem = {}, reqId = maMoi(), dangGui = false;
   function maMoi() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
   function ngayDep(s) { return s.split('-').reverse().join('/'); }
@@ -12,7 +12,7 @@
   function dsMon(n, i) {
     var dl = (n.dinh_luong || []).slice(), truoc = i ? menu[i - 1].thanh_phan : n.thanh_phan;
     var ra = n.thanh_phan.map(function (t) {
-      var ten = TP[t] || t, k = gon(ten), v = dl.findIndex(function (x) { var y = gon(x.ten); return y && (k.indexOf(y) === 0 || y.indexOf(k) === 0); }), x = v < 0 ? null : dl.splice(v, 1)[0], moi = truoc.indexOf(t) < 0;
+      var ks = [TP[t] || t, TEN_CU[t]].filter(Boolean).map(gon), v = dl.findIndex(function (x) { var y = gon(x.ten); return y && ks.some(function (k) { return k.indexOf(y) === 0 || y.indexOf(k) === 0; }); }), x = v < 0 ? null : dl.splice(v, 1)[0], ten = x ? x.ten : TP[t] || t, moi = truoc.indexOf(t) < 0;
       return '<li' + (moi ? ' class="them">Thêm ' + esc(ten).toLowerCase() : '>' + esc(ten)) + (x ? ' <b class="so">' + luongDep(x) + '</b>' : '') + '</li>';
     });
     return ra.concat(dl.map(function (x) { return '<li>' + esc(x.ten) + ' <b class="so">' + luongDep(x) + '</b></li>'; })).join('');

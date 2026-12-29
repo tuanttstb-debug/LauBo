@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-29 — v0.8.2 định lượng theo ảnh
+- **Task completed:** định lượng 3 set trên web khớp ảnh quán gửi.
+- **Files changed:** `assets/js/{khach,config}.js`, 2 trang html (`?v=0.8.2`). Sheet: tên dòng `DinhLuong`, cột `thanh_phan` của `Noi`.
+- **Decision made:** tên món lấy theo sheet `DinhLuong`; lượng sửa qua app, tên dòng và thành phần nồi sửa thẳng trên Sheet vì app chưa có chỗ đổi.
+- **Blocker:** không.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** giá vốn từng nồi chưa tính lại theo định lượng mới, lãi gộp vẫn là dự phóng.
+
 ## 2026-12-29 — v0.8.1 ảnh đủ 3 set
 - **Task completed:** thay ảnh 3 set bằng ảnh quán gửi (bỏ dải SĐT và nút chụp màn hình ở cuối ảnh), ô phóng to hiện cả ảnh dọc.
 - **Files changed:** `assets/img/set-*.webp`, `assets/js/{config,khach}.js`, `assets/css/khach.css`, 2 trang html (`?v=0.8.1`).
