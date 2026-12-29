@@ -192,26 +192,35 @@ var LauBoCore = (function () {
   function layDon(ctx, ma) { var d = tim(ctx.db.don, 'ma', ma); if (!d) throw loi('Không tìm thấy đơn ' + chuoi(ma, 20) + '.'); return d; }
   function tenTT(ma) { return tim(TRANG_THAI, 'ma', ma).ten; }
 
+  // Doanh thu tính ngay khi đặt, chưa xác nhận hay chưa thu tiền cũng tính, chỉ đơn hủy mới trừ ra.
+  // Vào sổ ngày đặt; đơn cũ nhập bù (ngày nhận trước ngày nhập) vào sổ ngày nhận.
+  function ngayDoanhThu(d) { return d.ngay_nhan < d.ngay_dat ? d.ngay_nhan : d.ngay_dat; }
+  // Đơn "Mới" chưa chốt giá vốn: tạm lấy giá vốn hiện tại để ước lãi.
+  function vonTam(ctx, d, m) {
+    if (typeof m.gia_von === 'number' || d.trang_thai !== 'moi') return m.gia_von;
+    var g = m.ma ? tim(ctx.db.goi_them || [], 'ma', m.ma) : tim(ctx.db.noi, 'ma_noi', m.ma_noi); return g ? g.gia_von : null;
+  }
   function soNgay(ctx, ngay) {
     if (!laNgay(ngay)) throw loi('Chọn ngày.', 'ngay');
     var thu = [], chi = ctx.db.chi.filter(function (c) { return c.ngay === ngay && !c.da_xoa; });
-    var r = { ngay: ngay, tien_hang: 0, phi_ship: 0, tien_mat: 0, chuyen_khoan: 0, chua_ro: 0, tong_chi: 0, so_noi: 0, tien_them: 0, gia_von: 0, noi_thieu_gia_von: 0, theo_noi: {} };
+    var r = { ngay: ngay, tien_hang: 0, phi_ship: 0, tien_mat: 0, chuyen_khoan: 0, chua_ro: 0, chua_thu: 0, don_chua_thu: 0, don_moi: 0, tong_chi: 0, so_noi: 0, tien_them: 0, gia_von: 0, noi_thieu_gia_von: 0, theo_noi: {} };
     ctx.db.don.forEach(function (d) {
-      if (!d.thu || d.thu.ngay !== ngay) return;
+      if (d.trang_thai === 'huy' || ngayDoanhThu(d) !== ngay) return;
       var h = tienHang(d);
       r.tien_hang += h; r.phi_ship += d.phi_ship; r.so_noi += soNoi(d); r.tien_them += tienThem(d);
-      r[d.thu.cach] += h + d.phi_ship;
+      if (d.thu) r[d.thu.cach] += h + d.phi_ship; else { r.chua_thu += h + d.phi_ship; r.don_chua_thu++; }
+      if (d.trang_thai === 'moi') r.don_moi++;
       d.mon.forEach(function (m) {
         r.theo_noi[m.ma_noi] = (r.theo_noi[m.ma_noi] || 0) + m.so_luong;
       });
       d.mon.concat(doThem(d)).forEach(function (m) {
-        if (typeof m.gia_von === 'number') r.gia_von += m.gia_von * m.so_luong; else r.noi_thieu_gia_von += m.so_luong;
+        var v = vonTam(ctx, d, m); if (typeof v === 'number') r.gia_von += v * m.so_luong; else r.noi_thieu_gia_von += m.so_luong;
       });
-      thu.push({ ma: d.ma, ten: d.ten, so_noi: soNoi(d), tien_hang: h, phi_ship: d.phi_ship, tong: tongDon(d), cach: d.thu.cach });
+      thu.push({ ma: d.ma, ten: d.ten, so_noi: soNoi(d), tien_hang: h, phi_ship: d.phi_ship, tong: tongDon(d), da_thu: !!d.thu, moi: d.trang_thai === 'moi', cach: d.thu ? d.thu.cach : 'chua_ro' }); // cach luôn có để trang bản cũ không lỗi
     });
     chi.forEach(function (c) { r.tong_chi += c.so_tien; });
     r.tong_thu = r.tien_hang + r.phi_ship;
-    r.chenh_lech = r.tong_thu - r.tong_chi;            // tiền vào trừ tiền ra, KHÔNG phải lãi
+    r.chenh_lech = r.tong_thu - r.tong_chi;            // doanh thu trừ tiền ra, KHÔNG phải lãi
     r.lai_gop = r.noi_thieu_gia_von ? null : r.tien_hang - r.gia_von; // phí ship không tính vào lãi
     r.thu = thu; r.chi = chi;
     return r;

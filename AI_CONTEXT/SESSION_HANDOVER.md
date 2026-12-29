@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-29 — v0.9.0 doanh thu từ lúc đặt
+- **Task completed:** sổ ngày và tổng quan tính doanh thu từ lúc khách đặt; đơn hủy thì trừ; tách phần chưa thu tiền. Đã triển khai máy chủ @18 và web.
+- **Files changed:** `assets/js/{core,app}.js`, `gas/Core.js`, `test/{core.test,e2e}.mjs`, 2 trang html (`?v=0.9.0`).
+- **Decision made:** doanh thu vào ngày đặt, đơn nhập bù vào ngày nhận.
+- **Blocker:** không.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** đơn thử hoặc đơn ảo không hủy sẽ làm tăng doanh thu.
+
 ## 2026-12-29 — v0.8.2 định lượng theo ảnh
 - **Task completed:** định lượng 3 set trên web khớp ảnh quán gửi.
 - **Files changed:** `assets/js/{khach,config}.js`, 2 trang html (`?v=0.8.2`). Sheet: tên dòng `DinhLuong`, cột `thanh_phan` của `Noi`.

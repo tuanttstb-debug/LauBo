@@ -2,6 +2,9 @@
 
 **Cập nhật:** 2026-12-28 · **Version:** 0.6.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.9.0 (2026-12-29): **doanh thu tính ngay khi khách đặt**, chưa xác nhận hay chưa thu tiền cũng tính, chỉ đơn hủy mới trừ. Máy chủ @18, bản lùi @17 (v0.8.0).
+  - Vào sổ **ngày đặt**; đơn cũ nhập bù vào sổ ngày nhận (`ngayDoanhThu` trong `core.js`). "Thu tiền" nay chỉ ghi khách đã trả và trả cách nào, không đổi ngày doanh thu.
+  - `so-ngay` thêm `chua_thu`, `don_chua_thu`, `don_moi`; sổ nhắc số đơn chưa xác nhận. Đơn "Mới" ước lãi theo giá vốn hiện tại.
 - 🟡 v0.8.2 (2026-12-29): định lượng theo ảnh set. Trang khách hiện đúng tên dòng ở sheet `DinhLuong` ("Đuôi bò + gân", "Tim bò"), nồi 800k và 1 triệu bỏ tủy, có óc bò (`Noi.thanh_phan`). Máy chủ không đổi.
 - 🟡 v0.8.1 (2026-12-29): ảnh thật đủ 3 set do quán gửi, có chữ ghi món và lượng. Chỉ sửa web. `vi_tri` trong `gioi_thieu` (`config.js`) chọn phần ảnh dọc hiện trong ô; ô phóng to nay hiện cả ảnh, không cắt vuông.
 - 🟡 v0.8.0 (2026-12-29): quán tự nhập đơn khách gọi điện. Đã triển khai, máy chủ @17 (giữ nguyên mã triển khai), bản lùi @16 (v0.6.0).
