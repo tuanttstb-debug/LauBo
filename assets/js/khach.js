@@ -115,6 +115,7 @@
   $('nhoToi').addEventListener('change', function () { if (!this.checked) kho.removeItem(KHACH); });
   (function () { var k = nhoLay(); ['ten', 'sdt', 'dia_chi'].forEach(function (t) { if (k[t]) $(t).value = k[t]; }); if (k.ma) { $('tMa').value = k.ma; $('tSdt').value = k.sdt || ''; } })();
 
+  if ($('quan') && LauBoApi.phien()) $('quan').hidden = false; // máy đã đăng nhập quản lý thì hiện lối tắt cho quán
   $('datTiep').addEventListener('click', function () { $('xong').hidden = true; $('form').hidden = false; ve(); $('chon-noi').scrollIntoView(); });
 
   // Menu về sau khi khách đã kéo xuống điền đơn: phần trên dài thêm bao nhiêu thì kéo trang theo bấy nhiêu, không nhảy ô đang gõ.

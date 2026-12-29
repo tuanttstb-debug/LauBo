@@ -99,3 +99,15 @@ summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:p
 [data-theme=dark] .t-moi{background:#4A1D1A;color:#FFC2BD}[data-theme=dark] .t-xac_nhan{background:#1B3148;color:#B9D8F5}[data-theme=dark] .t-dang_lam{background:#45330D;color:#FFDF9B}[data-theme=dark] .t-da_giao{background:#17391F;color:#B4E6C1}[data-theme=dark] .t-huy{background:#3B3330;color:#D3C8C3}
 [data-theme=dark] .cot i{background:#D9453F}[data-theme=dark] .toast{border:1px solid #5C504B}
 @media print{[data-theme=dark]{--surface:#fff;--text:#000;--text-2:#333;--border:#ccc}}
+/* v0.8.0: nhập đơn */
+.fdon fieldset{border:0;min-width:0;display:grid;gap:6px}.fdon legend{font-weight:600;font-size:15px;padding:0;margin-bottom:6px}
+.chon{display:flex;border:1.5px solid #B9AFAA;border-radius:10px;overflow:hidden}.chon label{position:relative;flex:1 1 0;min-width:0;text-align:center;font-weight:600;font-size:15px;cursor:pointer}
+.chon input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.chon span{display:grid;place-items:center;height:100%;min-height:46px;padding:6px 4px}
+.chon label+label span{border-left:1.5px solid var(--border)}.chon input:checked+span{background:var(--khoi-2);color:#fff}.chon input:focus-visible+span{outline:3px solid var(--primary);outline-offset:-4px}
+.nhanh{display:flex;flex-wrap:wrap;gap:8px}.nhanh button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid #B9AFAA;font-weight:600;font-size:15px;overflow-wrap:anywhere}.nhanh button[aria-pressed=true]{background:var(--khoi-2);border-color:var(--khoi-2);color:#fff}
+.tang{display:flex;gap:6px;flex:none!important}.tang button{width:46px;height:46px;border-radius:10px;border:1.5px solid #B9AFAA;font-size:22px;line-height:1}.tang input{width:52px;min-height:46px;text-align:center;font-weight:700;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);-moz-appearance:textfield;appearance:textfield}.tang input::-webkit-inner-spin-button{display:none}
+.tang button:active,.nhanh button:active{transform:scale(.96)}
+.chan-dinh{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px;background:var(--surface);border-top:1px solid var(--border);align-items:center}.tong-nhap{margin-right:auto}.tong-nhap b{font-size:20px;white-space:nowrap}
+.da-luu{background:#DDF3E3;color:#14532D;font-weight:600;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+[data-theme=dark] .da-luu{background:#17391F;color:#B4E6C1}[data-theme=dark] .chon,[data-theme=dark] .nhanh button,[data-theme=dark] .tang button,[data-theme=dark] .tang input{border-color:#6B5E58}[data-theme=dark] .chon input:checked+span,[data-theme=dark] .nhanh button[aria-pressed=true]{background:#F2ECE9;color:#1F1715}
+@media(max-width:480px){.chan-dinh .tong-nhap{flex:1 0 100%}.chan-dinh .nut{flex:1;padding:0 8px}}

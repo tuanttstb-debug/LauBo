@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-29 — v0.8.0 quán tự nhập đơn
+- **Task completed:** nhập đơn khách gọi điện, nhận đơn đã giao ngày trước; triển khai máy chủ @17 và web.
+- **Files changed:** `assets/js/{core,app,khach}.js`, `gas/Core.js`, css, 2 trang html, `test/`.
+- **Decision made:** nhập ở phần quản lý có đăng nhập; tiền đơn cũ vào sổ ngày nhận; lùi tối đa 45 ngày; giá theo bảng giá hiện tại.
+- **Blocker:** không.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** giá đã đổi thì đơn cũ nhập bù lệch giá; lùi máy chủ về @16 thì web v0.8.0 không nhập được đơn ngày cũ.
+
 ## 2026-12-29 — v0.7.0 giao diện Hiển Quán
 - **Task completed:** trang khách theo thương hiệu quán, ảnh thật, hiệu ứng thao tác; sửa thông báo che nút ở trang quản lý.
 - **Files changed:** `index.html`, `assets/`, `test/`.

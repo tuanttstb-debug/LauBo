@@ -120,3 +120,4 @@ footer>div{max-width:1120px;margin:auto;padding:0 20px;display:grid;gap:6px}foot
 #anhDong{right:8px;top:8px}#anhTruoc{left:8px;top:calc(50% - 40px)}#anhSau{right:8px;top:calc(50% - 40px)}
 @keyframes mo{from{opacity:0;transform:translateY(10px)}}@keyframes len{from{transform:translateY(100%)}}@keyframes quay{to{transform:rotate(1turn)}}@keyframes cho{from{background-position:100% 0}to{background-position:0 0}}
 @keyframes lac{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes net{from{stroke-dashoffset:151}}@keyframes net2{from{stroke-dashoffset:36}}
+.quan{display:block;background:var(--son);color:#2A1C00;text-align:center;font-weight:700;padding:12px 16px;min-height:48px}

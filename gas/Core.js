@@ -24,7 +24,7 @@ var LauBoCore = (function () {
   var KENH = ['Web', 'Điện thoại', 'Zalo', 'Facebook'];
   var MUC_LAI = 200000;
   var DON_VI = ['g', 'kg', 'phần', 'bộ', 'cái', 'lít'];
-  var MAX_NOI = 20, MAX_NGAY_TRUOC = 60, MAX_PHAN = 20, MAX_MON_THEM = 40;
+  var MAX_NOI = 20, MAX_NGAY_TRUOC = 60, MAX_NGAY_LUI = 45, MAX_PHAN = 20, MAX_MON_THEM = 40;
   var MAX_DON_WEB_10P = 300, MAX_DON_1_SDT = 3;
 
   function loi(msg, truong) { var e = new Error(msg); e.truong = truong || null; e.nghiepVu = true; return e; }
@@ -117,6 +117,7 @@ var LauBoCore = (function () {
       return { ma: g.ma, ma_noi: m.ma_noi, ten_noi: tim(mon, 'ma_noi', m.ma_noi).ten, ten: g.ten, luong: g.luong, don_vi: g.don_vi, so_luong: m.so_luong, gia_ban: g.gia_ban, gia_von: null };
     });
   }
+  function chotVonNoi(ctx, m) { var n = tim(ctx.db.noi, 'ma_noi', m.ma_noi); m.gia_von = n && typeof n.gia_von === 'number' ? n.gia_von : null; }
   function chotVonThem(ctx, m) { var g = tim(ctx.db.goi_them || [], 'ma', m.ma); m.gia_von = g && typeof g.gia_von === 'number' ? g.gia_von : null; }
   function tenThem(m) { return m.ten + ' ' + String(m.luong).replace('.', ',') + ' ' + m.don_vi + (m.ten_noi ? ' (' + m.ten_noi + ')' : ''); }
 
@@ -128,15 +129,21 @@ var LauBoCore = (function () {
 
     var ten = chuoi(p.ten, 80);
     if (ten.length < 2) throw loi('Cho quán xin tên người nhận.', 'ten');
-    var sdt = chuanSdt(p.sdt);
+    // Quán tự nhập (tuWeb = false): ghi được đơn đã giao ngày trước, bỏ trống được SĐT. Trang khách vẫn chặn ngày đã qua.
+    var xong = !tuWeb && p.xong === true, cach = xong && p.thu ? p.thu : null;
+    if (cach) { can(ctx, 'chu'); if (cach !== 'tien_mat' && cach !== 'chuyen_khoan') throw loi('Chọn tiền mặt hoặc chuyển khoản.'); }
+    var sdt = tuWeb || chuoi(p.sdt, 20) ? chuanSdt(p.sdt) : '';
     var hinhThuc = p.hinh_thuc === 'lay' ? 'lay' : 'giao';
     var diaChi = hinhThuc === 'giao' ? chuoi(p.dia_chi, 200) : '';
-    if (hinhThuc === 'giao' && diaChi.length < 5) throw loi('Cho quán xin địa chỉ giao hàng.', 'dia_chi');
+    if (hinhThuc === 'giao' && !xong && diaChi.length < 5) throw loi('Cho quán xin địa chỉ giao hàng.', 'dia_chi');
     if (!laNgay(p.ngay_nhan)) throw loi('Chọn ngày nhận.', 'ngay_nhan');
-    if (p.ngay_nhan < nay.ngay) throw loi('Ngày nhận đã qua. Mời chọn ngày khác.', 'ngay_nhan');
+    if (tuWeb && p.ngay_nhan < nay.ngay) throw loi('Ngày nhận đã qua. Mời chọn ngày khác.', 'ngay_nhan');
+    if (p.ngay_nhan < congNgay(nay.ngay, -MAX_NGAY_LUI)) throw loi('Chỉ nhập lùi được tối đa ' + MAX_NGAY_LUI + ' ngày.', 'ngay_nhan');
+    if (!xong && p.ngay_nhan < nay.ngay) throw loi('Ngày nhận đã qua. Chọn "Đã giao rồi" hoặc đổi ngày nhận.', 'ngay_nhan');
+    if (xong && p.ngay_nhan > nay.ngay) throw loi('Chưa tới ngày nhận nên chưa ghi là đã giao được.', 'ngay_nhan');
     if (p.ngay_nhan > congNgay(nay.ngay, MAX_NGAY_TRUOC)) throw loi('Quán nhận đặt trước tối đa ' + MAX_NGAY_TRUOC + ' ngày.', 'ngay_nhan');
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.gio_nhan || '')) throw loi('Chọn giờ nhận.', 'gio_nhan');
-    if (p.ngay_nhan === nay.ngay && p.gio_nhan <= nay.gio) throw loi('Giờ nhận đã qua. Mời chọn giờ khác.', 'gio_nhan');
+    if (tuWeb && p.ngay_nhan === nay.ngay && p.gio_nhan <= nay.gio) throw loi('Giờ nhận đã qua. Mời chọn giờ khác.', 'gio_nhan');
 
     var gop = {};
     (Array.isArray(p.mon) ? p.mon : []).forEach(function (m) {
@@ -171,9 +178,11 @@ var LauBoCore = (function () {
       ten: ten, sdt: sdt, hinh_thuc: hinhThuc, dia_chi: diaChi,
       ngay_nhan: p.ngay_nhan, gio_nhan: p.gio_nhan, mon: mon, them: them,
       phi_ship: tuWeb || hinhThuc === 'lay' ? 0 : soTien(p.phi_ship || 0, 'phi_ship'),
-      ghi_chu: chuoi(p.ghi_chu, 300), trang_thai: 'moi', thu: null, phien_ban: 0, nhat_ky: []
+      ghi_chu: chuoi(p.ghi_chu, 300), trang_thai: xong ? 'da_giao' : !tuWeb && p.da_chot === true ? 'xac_nhan' : 'moi', thu: null, phien_ban: 0, nhat_ky: []
     };
-    ghi(don, ctx, 'Tạo đơn');
+    if (don.trang_thai !== 'moi') { don.mon.forEach(function (m) { chotVonNoi(ctx, m); }); don.them.forEach(function (m) { chotVonThem(ctx, m); }); }
+    if (cach) don.thu = { ngay: don.ngay_nhan, luc: ctx.now, cach: cach }; // tiền vào sổ ngày giao, không phải ngày nhập
+    ghi(don, ctx, (xong ? 'Nhập đơn đã giao ' + don.ngay_nhan.split('-').reverse().join('/') : 'Tạo đơn') + (cach ? ', thu ' + tongDon(don) + (cach === 'tien_mat' ? ' tiền mặt' : ' chuyển khoản') : ''));
     db.don.push(don);
     return don;
   }
@@ -258,7 +267,7 @@ var LauBoCore = (function () {
       if ((CHUYEN[d.trang_thai] || []).indexOf(p.den) < 0) throw loi('Đơn đang ở "' + tenTT(d.trang_thai) + '", không chuyển được. Mời tải lại.');
       if (p.den === 'huy' && d.thu) throw loi('Đơn đã thu tiền. Chủ quán cần bỏ thu trước khi hủy.');
       if (p.den === 'xac_nhan' && d.trang_thai === 'moi')
-        d.mon.forEach(function (m) { var n = tim(ctx.db.noi, 'ma_noi', m.ma_noi); m.gia_von = n && typeof n.gia_von === 'number' ? n.gia_von : null; });
+        d.mon.forEach(function (m) { chotVonNoi(ctx, m); });
       if (p.den === 'xac_nhan' && d.trang_thai === 'moi') doThem(d).forEach(function (m) { chotVonThem(ctx, m); });
       ghi(d, ctx, tenTT(d.trang_thai) + ' → ' + tenTT(p.den));
       d.trang_thai = p.den;
@@ -392,6 +401,6 @@ var LauBoCore = (function () {
     if (!Object.prototype.hasOwnProperty.call(VIEC, action)) throw loi('Không có chức năng này.');
     return VIEC[action](ctx, payload || {});
   }
-  return { xuLy: xuLy, gioVN: gioVN, congNgay: congNgay, TRANG_THAI: TRANG_THAI, CHUYEN: CHUYEN, NHOM_CHI: NHOM_CHI, KENH: KENH, MUC_LAI: MUC_LAI, DON_VI: DON_VI, tienHang: tienHang, tongDon: tongDon, tenThem: tenThem };
+  return { xuLy: xuLy, gioVN: gioVN, congNgay: congNgay, TRANG_THAI: TRANG_THAI, CHUYEN: CHUYEN, NHOM_CHI: NHOM_CHI, KENH: KENH, MUC_LAI: MUC_LAI, MAX_NGAY_LUI: MAX_NGAY_LUI, DON_VI: DON_VI, tienHang: tienHang, tongDon: tongDon, tenThem: tenThem };
 })();
 if (typeof module !== 'undefined') module.exports = LauBoCore;
