@@ -2,10 +2,11 @@
    menu: hiện ngay trong lúc chờ máy chủ. Giá đúng luôn là giá ở sheet Noi, đổi giá ở đó rồi sửa lại đây. */
 var LAUBO_CONFIG = {
   // Số người ăn theo bài đăng Facebook của quán. Nồi mới chưa khai ở đây vẫn hiện, chỉ thiếu ảnh.
+  // vi_tri: phần ảnh dọc hiện trong ô (0% = đầu ảnh, 100% = cuối ảnh). Bấm vào ảnh thì xem đủ.
   gioi_thieu: {
-    L600: { nguoi: '3–4 người ăn', anh: 'assets/img/set-600.webp', chu: 'Ảnh thật set 600k' },
-    L800: { nguoi: '4–5 người ăn', anh: 'assets/img/set-800.webp', chu: 'Ảnh thịt bò của quán' },
-    L1000: { nguoi: '5–6 người ăn', anh: 'assets/img/set-1000.webp', chu: 'Ảnh thật set 1 triệu' }
+    L600: { nguoi: '3–4 người ăn', anh: 'assets/img/set-600.webp', vi_tri: '60%', chu: 'Ảnh thật set 600k' },
+    L800: { nguoi: '4–5 người ăn', anh: 'assets/img/set-800.webp', vi_tri: '72%', chu: 'Ảnh thật set 800k' },
+    L1000: { nguoi: '5–6 người ăn', anh: 'assets/img/set-1000.webp', vi_tri: '100%', chu: 'Ảnh thật set 1 triệu' }
   },
   url: 'https://script.google.com/macros/s/AKfycbyE9fke2hvyniW2Fuoycw-RIJ7sVNUVoa0oodgHHTSTO7NXD89wJiv0m6d-Wxo_wXYd/exec',
   menu: [

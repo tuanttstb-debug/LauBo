@@ -28,7 +28,7 @@
       return '<div class="mon-them" data-them="' + esc(khoa(n, g)) + '"><div><b>' + esc(g.ten) + '</b><span>' + luongDep(g) + ', <span class="so">' + tien(g.gia_ban) + '</span></span></div>' + nutDem(g.ten + ' ' + so1(g.luong) + ' ' + g.don_vi + ' cho ' + n.ten) + '</div>'; }).join('') + '</div>';
   }
   function gt(n) { return (LAUBO_CONFIG.gioi_thieu || {})[n.ma_noi] || {}; }
-  function veAnh(n) { var g = gt(n); return g.anh ? '<figure class="anh-noi"><button type="button" class="phong" data-chu="' + esc(g.chu) + '" aria-label="Phóng to ảnh: ' + esc(g.chu) + '"><img src="' + esc(g.anh) + '" alt="" width="800" height="800"><svg class="kinh" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></button><figcaption>' + esc(g.chu) + '</figcaption></figure>' : '<div class="anh-noi trong"></div>'; }
+  function veAnh(n) { var g = gt(n); return g.anh ? '<figure class="anh-noi"><button type="button" class="phong" data-chu="' + esc(g.chu) + '" aria-label="Phóng to ảnh: ' + esc(g.chu) + '"><img src="' + esc(g.anh) + '" alt="" width="800" height="800"' + (g.vi_tri ? ' style="object-position:50% ' + esc(g.vi_tri) + '"' : '') + '><svg class="kinh" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></button><figcaption>' + esc(g.chu) + '</figcaption></figure>' : '<div class="anh-noi trong"></div>'; }
   function veMenu() {
     $('dsNoi').innerHTML = menu.map(function (n, i) {
       return '<article class="noi" data-ma="' + esc(n.ma_noi) + '">' + veAnh(n) + '<div class="dau-noi"><h3 class="gia so">' + tien(n.gia_ban) + '</h3>' + (gt(n).nguoi ? '<span class="nguoi">' + esc(gt(n).nguoi) + '</span>' : '') + '</div>' +

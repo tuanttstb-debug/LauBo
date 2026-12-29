@@ -2,6 +2,7 @@
 
 **Cập nhật:** 2026-12-28 · **Version:** 0.6.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.8.1 (2026-12-29): ảnh thật đủ 3 set do quán gửi, có chữ ghi món và lượng. Chỉ sửa web. `vi_tri` trong `gioi_thieu` (`config.js`) chọn phần ảnh dọc hiện trong ô; ô phóng to nay hiện cả ảnh, không cắt vuông.
 - 🟡 v0.8.0 (2026-12-29): quán tự nhập đơn khách gọi điện. Đã triển khai, máy chủ @17 (giữ nguyên mã triển khai), bản lùi @16 (v0.6.0).
   - `don-tao` nhận thêm `xong` (đơn đã giao, lùi tối đa 45 ngày), `thu` (chỉ chủ, tiền vào sổ **ngày nhận**), `da_chot` (vào thẳng "Đã xác nhận"). SĐT bỏ trống được; đơn đã giao bỏ trống được địa chỉ. Cổng khách `dat-hang` bỏ qua 3 trường này, vẫn chặn ngày cũ.
   - Đường vào: `quan-ly/#nhap`, nút ở chân trang khách, thanh vàng đầu trang khách khi máy đã đăng nhập quản lý.

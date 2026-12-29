@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-29 — v0.8.1 ảnh đủ 3 set
+- **Task completed:** thay ảnh 3 set bằng ảnh quán gửi (bỏ dải SĐT và nút chụp màn hình ở cuối ảnh), ô phóng to hiện cả ảnh dọc.
+- **Files changed:** `assets/img/set-*.webp`, `assets/js/{config,khach}.js`, `assets/css/khach.css`, 2 trang html (`?v=0.8.1`).
+- **Decision made:** giữ chữ ghi món, lượng trên ảnh vì là ảnh quán làm sẵn.
+- **Blocker:** lượng ghi trên ảnh lệch bảng định lượng trên web, chờ quán chốt.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** `e2e.mjs` chạy cùng lúc với `co-man.mjs` thì quá giờ tải trang; chạy riêng.
+
 ## 2026-12-29 — v0.8.0 quán tự nhập đơn
 - **Task completed:** nhập đơn khách gọi điện, nhận đơn đã giao ngày trước; triển khai máy chủ @17 và web.
 - **Files changed:** `assets/js/{core,app,khach}.js`, `gas/Core.js`, css, 2 trang html, `test/`.
