@@ -37,6 +37,7 @@ h2{font-size:clamp(32px,7vw,46px);line-height:1.1;font-weight:800;text-wrap:bala
 .noi li b{font-weight:700;white-space:nowrap}
 main{overflow-anchor:none}
 .goi-them:not([hidden]){grid-column:1/-1;border-top:1.5px solid var(--border);padding-top:14px;display:grid;align-content:start}.goi-them h3{font-size:17px}.goi-them p{color:var(--text-2);font-size:15px;margin-bottom:4px}
+.goi-them h4{font-size:16px;margin-top:12px}
 .mon-them{padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.mon-them+.mon-them{border-top:1px solid var(--border)}
 .mon-them.chon b,.mon-them.chon output{color:var(--primary)}
 .mon-them>div:first-child{min-width:0;overflow-wrap:anywhere}.mon-them>div:first-child>span{display:block;color:var(--text-2);font-size:15px}

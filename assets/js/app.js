@@ -277,7 +277,7 @@
   function coSet(g, ma) { return !g.set || g.set.indexOf(ma) >= 0; }
   // Tích món được gọi thêm với set. Món chưa có thì gợi ý từ bảng định lượng của mọi set, chủ điền giá là dùng được.
   function caiSet(ma) {
-    var n = td.noi.filter(function (x) { return x.ma_noi === ma; })[0], goi = [], co = td.goi_them.map(function (g) { return bo(g.ten); }); if (!n) return;
+    var n = td.noi.filter(function (x) { return x.ma_noi === ma; })[0], goi = [], co = td.goi_them.map(function (g) { return bo(g.ten.replace(/^đĩa /i, '')); }); if (!n) return;
     td.noi.forEach(function (s) { s.dong.forEach(function (x) { if (x.luong && co.indexOf(bo(x.ten)) < 0) { co.push(bo(x.ten)); goi.push(x); } }); });
     hopThoai('Cài đặt ' + n.ten.toLowerCase(), '<form id="fset" class="fdon" data-ma="' + esc(ma) + '" data-req="' + maMoi() + '" novalidate><p class="mo">Khách chọn ' + esc(n.ten.toLowerCase()) + ' sẽ thấy các món được tích để gọi thêm. Giá nồi giữ nguyên ' + tien(n.gia_ban) + '.</p>' +
       td.goi_them.map(function (g) { return '<label class="tich hang"><input type="checkbox" data-co="' + esc(g.ma) + '"' + (coSet(g, ma) ? ' checked' : '') + '><span>' + esc(g.ten) + '<small>' + luongDep(g) + ', ' + tien(g.gia_ban) + (g.dang_ban ? '' : ', đang ngừng bán') + '</small></span></label>'; }).join('') +

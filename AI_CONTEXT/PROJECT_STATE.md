@@ -2,6 +2,9 @@
 
 **Cập nhật:** 2026-12-28 · **Version:** 0.6.0 chạy thật · **Repo:** https://github.com/tuanttstb-debug/LauBo (công khai) · **Web:** https://tuanttstb-debug.github.io/LauBo/ (chạy thật từ 2026-12-26)
 
+- 🟡 v0.10.0 (2026-12-30): **gọi thêm theo đĩa thịt 200k**. Chỉ sửa web, máy chủ vẫn @18.
+  - Trang khách nhận ra đĩa theo TÊN món: bắt đầu bằng "Đĩa " là đĩa thịt; "Đĩa tổng hợp: ..." là lựa chọn 1, phần sau dấu hai chấm hiện làm định lượng. Đổi tên khác thì trang quay về kiểu danh sách cũ, vẫn đặt được.
+  - Test: `node test/dia-thit.mjs`.
 - 🟡 v0.9.0 (2026-12-29): **doanh thu tính ngay khi khách đặt**, chưa xác nhận hay chưa thu tiền cũng tính, chỉ đơn hủy mới trừ. Máy chủ @18, bản lùi @17 (v0.8.0).
   - Vào sổ **ngày đặt**; đơn cũ nhập bù vào sổ ngày nhận (`ngayDoanhThu` trong `core.js`). "Thu tiền" nay chỉ ghi khách đã trả và trả cách nào, không đổi ngày doanh thu.
   - `so-ngay` thêm `chua_thu`, `don_chua_thu`, `don_moi`; sổ nhắc số đơn chưa xác nhận. Đơn "Mới" ước lãi theo giá vốn hiện tại.

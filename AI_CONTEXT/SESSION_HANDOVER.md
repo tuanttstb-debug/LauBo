@@ -1,5 +1,13 @@
 # SESSION HANDOVER — Lẩu Bò
 
+## 2026-12-30 — v0.10.0 đĩa thịt 200k
+- **Task completed:** gọi thêm theo đĩa 200k, 2 lựa chọn: đĩa tổng hợp hoặc đĩa riêng từng loại 300g.
+- **Files changed:** `assets/js/{khach,app}.js`, `assets/css/khach.css`, 2 trang html (`?v=0.10.0`), `test/dia-thit.mjs`.
+- **Decision made:** nhận ra đĩa theo tên món, không thêm cột Sheet, không sửa máy chủ.
+- **Blocker:** không.
+- **Next step:** xem `TODO_NEXT.md`.
+- **Regression risk:** đổi tên đĩa ở tab Thực đơn làm đổi cách nhóm trên trang khách.
+
 ## 2026-12-29 — v0.9.0 doanh thu từ lúc đặt
 - **Task completed:** sổ ngày và tổng quan tính doanh thu từ lúc khách đặt; đơn hủy thì trừ; tách phần chưa thu tiền. Đã triển khai máy chủ @18 và web.
 - **Files changed:** `assets/js/{core,app}.js`, `gas/Core.js`, `test/{core.test,e2e}.mjs`, 2 trang html (`?v=0.9.0`).

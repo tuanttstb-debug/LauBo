@@ -22,10 +22,16 @@
   function themCua(n) { return n.dang_ban ? them.filter(function (g) { return !g.set || g.set.indexOf(n.ma_noi) >= 0; }) : []; }
   function khoa(n, g) { return n.ma_noi + '|' + g.ma; }
   // Đồ gọi thêm chủ quán cho phép với set này, chỉ mở khi khách đã chọn set.
+  // Món tên "Đĩa ..." là đĩa thịt. "Đĩa tổng hợp: a, b" là lựa chọn 1, phần sau dấu hai chấm là định lượng; đĩa khác là lựa chọn 2.
+  function laDia(g) { return /^đĩa /i.test(g.ten); }
+  function laTongHop(g) { return /^đĩa tổng hợp/i.test(g.ten); }
+  function tachDia(g) { var i = laTongHop(g) ? g.ten.indexOf(':') : -1; return i < 0 ? { ten: g.ten, gom: luongDep(g) } : { ten: g.ten.slice(0, i), gom: esc(g.ten.slice(i + 1).trim()) }; }
   function veThem(n) {
     var ds = themCua(n); if (!ds.length) return '';
-    return '<div class="goi-them" hidden><h3>Gọi thêm cho ' + esc(n.ten.toLowerCase()) + '</h3><p>Đóng gói riêng, cộng tiền theo phần.</p>' + ds.map(function (g) {
-      return '<div class="mon-them" data-them="' + esc(khoa(n, g)) + '"><div><b>' + esc(g.ten) + '</b><span>' + luongDep(g) + ', <span class="so">' + tien(g.gia_ban) + '</span></span></div>' + nutDem(g.ten + ' ' + so1(g.luong) + ' ' + g.don_vi + ' cho ' + n.ten) + '</div>'; }).join('') + '</div>';
+    var dia = ds.every(laDia), mot = dia && ds.every(function (g) { return g.gia_ban === ds[0].gia_ban; }), th = ds.filter(laTongHop), le = ds.filter(function (g) { return !laTongHop(g); }), hai = dia && th.length && le.length;
+    var ve1 = function (g) { var t = tachDia(g); return '<div class="mon-them" data-them="' + esc(khoa(n, g)) + '"><div><b>' + esc(t.ten) + '</b><span>' + t.gom + (mot ? '' : ', <span class="so">' + tien(g.gia_ban) + '</span>') + '</span></div>' + nutDem(t.ten + ' ' + t.gom.replace(/<[^>]*>/g, '') + ' cho ' + n.ten) + '</div>'; };
+    return '<div class="goi-them" hidden><h3>' + (dia ? 'Thêm đĩa thịt cho ' : 'Gọi thêm cho ') + esc(n.ten.toLowerCase()) + '</h3><p>' + (mot ? 'Đĩa nào cũng <b class="so">' + tien(ds[0].gia_ban) + '</b>, đóng gói riêng.' : 'Đóng gói riêng, cộng tiền theo phần.') + '</p>' +
+      (hai ? '<h4>Đĩa có sẵn định lượng</h4>' + th.map(ve1).join('') + '<h4>Hoặc chọn riêng từng loại</h4>' + le.map(ve1).join('') : ds.map(ve1).join('')) + '</div>';
   }
   function gt(n) { return (LAUBO_CONFIG.gioi_thieu || {})[n.ma_noi] || {}; }
   function veAnh(n) { var g = gt(n); return g.anh ? '<figure class="anh-noi"><button type="button" class="phong" data-chu="' + esc(g.chu) + '" aria-label="Phóng to ảnh: ' + esc(g.chu) + '"><img src="' + esc(g.anh) + '" alt="" width="800" height="800"' + (g.vi_tri ? ' style="object-position:50% ' + esc(g.vi_tri) + '"' : '') + '><svg class="kinh" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></button><figcaption>' + esc(g.chu) + '</figcaption></figure>' : '<div class="anh-noi trong"></div>'; }
@@ -48,14 +54,14 @@
       var o = el.querySelector('.goi-them'); if (o) o.hidden = !sl;
       themCua(n).forEach(function (g) {
         var t = gioThem[khoa(n, g)] || 0, d = [].filter.call(el.querySelectorAll('[data-them]'), function (x) { return x.dataset.them === khoa(n, g); })[0];
-        if (sl && t) { tong += t * g.gia_ban; phan += t; dong += '<div><dt>Thêm ' + t + ' × ' + esc(g.ten) + ' ' + luongDep(g) + '</dt><dd class="so">' + tien(t * g.gia_ban) + '</dd></div>'; }
+        if (sl && t) { tong += t * g.gia_ban; phan += t; dong += '<div><dt>Thêm ' + t + ' × ' + esc(tachDia(g).ten) + (laTongHop(g) ? '' : ' ' + luongDep(g)) + '</dt><dd class="so">' + tien(t * g.gia_ban) + '</dd></div>'; }
         d.classList.toggle('chon', t > 0); d.querySelector('output').textContent = t; d.querySelector('[data-d="-1"]').disabled = !t; d.querySelector('[data-d="1"]').disabled = t >= 20;
       });
       if (n.dang_ban) { el.querySelector('output').textContent = sl; el.querySelector('[data-d="-1"]').disabled = !sl; var c = el.querySelector('[data-d="1"]'); c.setAttribute('aria-label', (sl ? 'Thêm 1 ' : 'Chọn nồi này, ') + n.ten); c.firstChild.textContent = sl ? '+' : 'Chọn nồi này'; }
     });
     menu.forEach(function (n) { var b = document.querySelector('[data-ma="' + n.ma_noi + '"] [data-d="1"]'); if (b) b.disabled = so >= 20; });
     $('tom').innerHTML = (dong || '<div><dt>Chưa chọn nồi nào</dt></div>') + '<div class="tong"><dt>Tạm tính</dt><dd class="so">' + tien(tong) + '</dd></div>';
-    $('dinhNoi').textContent = so + ' nồi' + (phan ? ', ' + phan + ' phần thêm' : ''); $('dinhTien').textContent = tien(tong);
+    $('dinhNoi').textContent = so + ' nồi' + (phan ? ', ' + phan + (them.every(laDia) ? ' đĩa thịt thêm' : ' phần thêm') : ''); $('dinhTien').textContent = tien(tong);
     $('dinh').hidden = !(so + phan) || !$('xong').hidden || formThay;
   }
   var formThay = false;
