@@ -1,6 +1,6 @@
 # TODO NEXT — Lẩu Bò
 
-1. [TT] Chốt giá bán 5 món gọi thêm (đang bán theo giá đề xuất) và quy cách óc bò của nồi lớn · đổi mật khẩu chủ, thử thêm người dùng ở v0.6.0.
+1. [TT] Đổi mật khẩu chủ, thử thêm người dùng ở v0.6.0.
    - Định lượng đã sửa theo ảnh set (v0.8.2) → chủ quán tính lại giá vốn từng nồi.
 2. [TT] Xác nhận Telegram báo đơn được (đã hướng dẫn 2026-12-26): `TELEGRAM_TOKEN`, `TELEGRAM_CHAT` vào Script Properties.
 3. [TT] Quán thử nhập 1 đơn đã giao hôm qua, xem sổ đúng ngày. Thử v0.7.0 trên điện thoại thật, đặt 1 đơn thật rồi hủy.
